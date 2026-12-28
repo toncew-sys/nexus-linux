@@ -1,9 +1,9 @@
 #!/bin/bash
-# Construye la ISO Live de NEXUS OS. Ejecutar como root en Fedora 45 x86_64 (mejor en una VM).
+# Construye la ISO Live de TONCEW OS. Ejecutar como root en Fedora 45 x86_64 (mejor en una VM).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=${OUT:-/var/tmp/nexus-build}
-NEXUS_VERSION=0.2.2
+TONCEW_VERSION=0.2.2
 MIN_GB=${MIN_GB:-40}
 die(){ echo "ERROR: $*" >&2; exit 1; }
 
@@ -20,9 +20,9 @@ dnf -y install kiwi kiwi-systemdeps distribution-gpg-keys \
 rm -rf "$OUT/rpm" "$OUT/repo" "$OUT/image"*
 mkdir -p "$OUT"/rpm/SOURCES "$OUT/repo"
 
-# 1. Paquete NEXUS: localización española y Helium como navegador predeterminado.
-tar -C "$ROOT" --transform "s,^\.,nexus-desktop-$NEXUS_VERSION," --exclude=./release --exclude=./build.log --exclude=./.github \
-    -czf "$OUT/rpm/SOURCES/nexus-desktop-$NEXUS_VERSION.tar.gz" .
+# 1. Paquete TONCEW: localización española y Helium como navegador predeterminado.
+tar -C "$ROOT" --transform "s,^\.,nexus-desktop-$TONCEW_VERSION," --exclude=./release --exclude=./build.log --exclude=./.github \
+    -czf "$OUT/rpm/SOURCES/nexus-desktop-$TONCEW_VERSION.tar.gz" .
 rpmbuild --define "_topdir $OUT/rpm" -bb "$ROOT/packages/nexus-desktop.spec"
 cp "$OUT"/rpm/RPMS/noarch/nexus-desktop-*.rpm "$OUT/repo/"
 createrepo_c "$OUT/repo"
@@ -43,7 +43,7 @@ fi
 
 # 3. Repositorio COPR publicado por el proyecto Helium para Fedora 45.
 HELIUM_REPO="https://download.copr.fedorainfracloud.org/results/imput/helium/fedora-45-x86_64/"
-# 4. ISO KDE Live + NEXUS. La lista de argumentos de KIWI se pasa como un solo argumento.
+# 4. ISO KDE Live + TONCEW. La lista de argumentos de KIWI se pasa como un solo argumento.
 (cd "$OUT/descriptions" && ./kiwi-build --kiwi-file=Fedora.kiwi --image-type=iso \
     --image-profile=KDE-Desktop-Live --output-dir "$OUT/image" \
     -- "--add-repo=dir://$OUT/repo,rpm-md,nexus,1,false,false --add-repo=$HELIUM_REPO,rpm-md,helium,2,false,false --add-package=nexus-desktop --add-package=helium-bin")
@@ -51,7 +51,7 @@ HELIUM_REPO="https://download.copr.fedorainfracloud.org/results/imput/helium/fed
 iso=$(find "$OUT"/image* -name '*.iso' -print -quit)
 [[ -n $iso ]] || die "KIWI no produjo ninguna ISO."
 mkdir -p "$ROOT/release"
-name=NEXUS-OS-$NEXUS_VERSION-x86_64.iso
+name=TONCEW-OS-$TONCEW_VERSION-x86_64.iso
 cp "$iso" "$ROOT/release/$name"
 (cd "$ROOT/release" && sha256sum "$name" > SHA256SUMS && chmod 644 "$name" SHA256SUMS)
 echo "Lista: $ROOT/release/$name"
