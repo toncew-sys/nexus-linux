@@ -1,17 +1,17 @@
 Name:       nexus-desktop
-Version:    0.2.2
-Release:    4%{?dist}
+Version:    0.2.3
+Release:    1%{?dist}
 Summary:    Escritorio y herramientas de TONCEW OS
 License:    GPL-3.0-or-later
 Source0:    %{name}-%{version}.tar.gz
 BuildArch:  noarch
-BuildRequires: make, systemd-rpm-macros
 Requires:   bash, python3, plasma-workspace, plasma-systemsettings, kdialog, pciutils, usbutils, fwupd, dnf5, flatpak
-Requires:   gamemode, mangohud, gamescope, lutris, wine, vulkan-tools
-Requires:   langpacks-es, glibc-langpack-es, kde-l10n-es, helium-bin
+Requires:   gamemode, mangohud, gamescope, lutris, wine, vulkan-tools, steam
+Requires:   langpacks-es, glibc-langpack-es, kde-l10n-es
+Requires:   langpacks-en, glibc-langpack-en, helium-bin
 
 %description
-Escritorio TONCEW OS en español, navegador Helium, personalización KDE, controladores, actualizaciones, recuperación y herramientas gaming.
+Escritorio TONCEW OS en español latinoamericano, Steam, navegador Helium, personalización KDE, controladores, actualizaciones, recuperación y herramientas gaming.
 
 %prep
 %autosetup
