@@ -1,10 +1,10 @@
-# Personalización de NEXUS OS
+# Personalización de TONCEW OS
 
-NEXUS OS incluye el acceso **Personalización de NEXUS** en el menú de aplicaciones.
+TONCEW OS incluye el acceso **Personalización de TONCEW** en el menú de aplicaciones.
 
 Funciones disponibles:
-- Aplicar el tema oscuro NEXUS.
-- Aplicar el tema claro NEXUS.
+- Aplicar el tema oscuro TONCEW.
+- Aplicar el tema claro TONCEW.
 - Elegir una imagen local como fondo de pantalla.
 - Abrir el módulo de apariencia de Configuración del sistema de KDE para más opciones.
 
