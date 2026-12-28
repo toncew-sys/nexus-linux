@@ -1,10 +1,10 @@
-# 0.2.2 (en preparación)
+# TONCEW OS 0.2.2 (en preparación)
 - Español de México como idioma y configuración regional predeterminados.
 - Helium como navegador predeterminado desde el COPR configurado para Fedora 45.
 - Centro de Personalización: temas oscuro/claro, fondos y acceso a apariencia avanzada de KDE.
-- NEXUS Driver Center: inventario PCI/USB, actualizaciones de paquetes de controladores desde DNF y firmware compatible vía fwupd/LVFS con confirmación.
-- NEXUS Update Center: consulta e instalación confirmada de actualizaciones oficiales de Fedora.
-- NEXUS Recovery: consulta de configuraciones Snapper y creación opcional de instantáneas Btrfs cuando el sistema ya está configurado para ello.
+- TONCEW Driver Center: inventario PCI/USB, actualizaciones de paquetes de controladores desde DNF y firmware compatible vía fwupd/LVFS con confirmación.
+- TONCEW Update Center: consulta e instalación confirmada de actualizaciones oficiales de Fedora.
+- TONCEW Recovery: consulta de configuraciones Snapper y creación opcional de instantáneas Btrfs cuando el sistema ya está configurado para ello.
 - Corregido el manifiesto RPM: incluye todos los lanzadores instalados; evita el error de archivos instalados pero no empaquetados.
 - Añadidas pruebas de sintaxis Bash para scripts de instalación y mantenimiento.
 - La ISO sigue pendiente de compilación y pruebas reales en BIOS/UEFI.
