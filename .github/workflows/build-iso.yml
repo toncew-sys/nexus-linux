@@ -61,21 +61,27 @@ jobs:
           for fw in bios uefi; do
             extra=()
             if [ "$fw" = uefi ]; then
-              code=""
-              vars=""
-              for candidate in /usr/share/OVMF/OVMF_CODE.fd /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/ovmf/OVMF_CODE.fd; do
-                if [ -f "$candidate" ]; then code="$candidate"; break; fi
-              done
-              for candidate in /usr/share/OVMF/OVMF_VARS.fd /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/ovmf/OVMF_VARS.fd; do
-                if [ -f "$candidate" ]; then vars="$candidate"; break; fi
-              done
-              [ -n "$code" ] && [ -n "$vars" ] || { echo "No se encontró firmware OVMF CODE/VARS"; exit 1; }
+              # OVMF CODE y VARS deben pertenecer al mismo formato (2 MiB o 4 MiB).
+              # Preferir el par 4M; nunca mezclar imágenes de firmware de tamaños distintos.
+              if [ -f /usr/share/OVMF/OVMF_CODE_4M.fd ] && [ -f /usr/share/OVMF/OVMF_VARS_4M.fd ]; then
+                code=/usr/share/OVMF/OVMF_CODE_4M.fd
+                vars=/usr/share/OVMF/OVMF_VARS_4M.fd
+              elif [ -f /usr/share/OVMF/OVMF_CODE.fd ] && [ -f /usr/share/OVMF/OVMF_VARS.fd ]; then
+                code=/usr/share/OVMF/OVMF_CODE.fd
+                vars=/usr/share/OVMF/OVMF_VARS.fd
+              elif [ -f /usr/share/ovmf/OVMF_CODE.fd ] && [ -f /usr/share/ovmf/OVMF_VARS.fd ]; then
+                code=/usr/share/ovmf/OVMF_CODE.fd
+                vars=/usr/share/ovmf/OVMF_VARS.fd
+              else
+                echo "No se encontró un par OVMF CODE/VARS compatible"; find /usr/share -iname '*OVMF*' -o -iname '*ovmf*'; exit 1
+              fi
+              echo "Firmware UEFI: $code + $vars"
               cp "$vars" "$RUNNER_TEMP/OVMF_VARS.fd"
               extra=(-drive if=pflash,format=raw,readonly=on,file="$code" -drive if=pflash,format=raw,file="$RUNNER_TEMP/OVMF_VARS.fd")
             fi
-            (sleep 180; echo "screendump $fw-boot.png"; sleep 60; echo quit) |
+            (sleep 240; echo "info status"; echo "screendump $fw-boot.png"; sleep 10; echo quit) |
               sudo qemu-system-x86_64 -accel "$accel" -m 4G -smp 2 -vga std -display none \
-                -no-reboot -cdrom "$iso" -boot d "${extra[@]}" -monitor stdio
+                -no-reboot -cdrom "$iso" -boot d "${extra[@]}" -monitor stdio 2>&1 | tee "$fw-qemu.log"
             test -s "$fw-boot.png"
             python3 - "$fw-boot.png" "$fw" <<'PY'
           from PIL import Image
