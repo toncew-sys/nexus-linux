@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NEXUS Update Center
+Name[es]=Centro de actualizaciones de NEXUS
+Comment=Busca e instala actualizaciones oficiales
+Comment[es]=Busca e instala actualizaciones oficiales
+Exec=nexus-updates
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;
