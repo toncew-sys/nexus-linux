@@ -4,9 +4,8 @@ on:
   push:
     branches:
       - main
+      - feature/toncew-next-generation
 
-# Evita que cada commit de una misma tanda consuma un runner distinto.
-# Solo debe seguir la construcción del commit más reciente.
 concurrency:
   group: toncew-iso-${{ github.ref }}
   cancel-in-progress: true
