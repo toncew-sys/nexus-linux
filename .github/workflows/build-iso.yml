@@ -55,7 +55,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86 ovmf python3-pil
-          iso=$(find release -maxdepth 1 -name 'TONCEW-OS-*.iso' -type f -print -quit)
+          iso=$(find release -maxdepth 1 -name 'NODO-OS-*.iso' -type f -print -quit)
           accel=tcg; [ -e /dev/kvm ] && accel=kvm
           echo "ISO: $iso"; echo "Acelerador: $accel"
           for fw in bios uefi; do
@@ -95,7 +95,7 @@ jobs:
         with:
           name: NODO-OS-ISO
           path: |
-            release/TONCEW-OS-*.iso
+            release/NODO-OS-*.iso
             release/SHA256SUMS
           compression-level: 0
           if-no-files-found: error
