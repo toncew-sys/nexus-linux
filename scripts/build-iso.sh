@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=${OUT:-/var/tmp/nexus-build}
-TONCEW_VERSION=0.2.3
+TONCEW_VERSION=0.2.4
 MIN_GB=${MIN_GB:-40}
 FEDORA_VERSION=45
 die(){ echo "ERROR: $*" >&2; exit 1; }
