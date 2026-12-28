@@ -4,9 +4,16 @@ on:
   push:
     branches:
       - main
+
+# Evita que cada commit de una misma tanda consuma un runner distinto.
+# Solo debe seguir la construcción del commit más reciente.
+concurrency:
+  group: nexus-iso-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
-  actions: write
+
 jobs:
   iso:
     runs-on: ubuntu-latest
@@ -22,11 +29,15 @@ jobs:
 
       - name: Construir en un contenedor Fedora 45
         run: |
-          set -o pipefail
+          set -euo pipefail
           sudo mkdir -p /mnt/nexus
           docker run --rm --privileged -v /dev:/dev -v "$PWD:/src" -v /mnt/nexus:/var/tmp -w /src \
             -e MIN_GB=15 fedora:45 bash -c '
-              dnf -y install make python3 findutils && make test && bash scripts/build-iso.sh' 2>&1 | tee build.log
+              set -euo pipefail
+              dnf -y install make python3 findutils
+              make test
+              bash scripts/build-iso.sh
+            ' 2>&1 | tee build.log
 
       - name: Verificar ISO y SHA-256
         run: |
