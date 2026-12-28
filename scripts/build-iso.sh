@@ -21,11 +21,11 @@ dnf -y install kiwi kiwi-systemdeps distribution-gpg-keys \
 rm -rf "$OUT/rpm" "$OUT/repo" "$OUT/image"*
 mkdir -p "$OUT"/rpm/SOURCES "$OUT/repo"
 
-# 1. Paquete TONCEW y repositorios RPM Fusion (Steam requiere RPM Fusion Nonfree).
+# 1. Paquete NODO OS y repositorios RPM Fusion (Steam requiere RPM Fusion Nonfree).
 tar -C "$ROOT" --transform "s,^.,nodo-desktop-$NODO_VERSION," --exclude=./release --exclude=./build.log --exclude=./.github \
-    -czf "$OUT/rpm/SOURCES/nexus-desktop-$TONCEW_VERSION.tar.gz" .
+    -czf "$OUT/rpm/SOURCES/nodo-desktop-$NODO_VERSION.tar.gz" .
 rpmbuild --define "_topdir $OUT/rpm" -bb "$ROOT/packages/nodo-desktop.spec"
-cp "$OUT"/rpm/RPMS/x86_64/nodo-desktop-*.rpm "$OUT/repo/" 2>/dev/null || cp "$OUT"/rpm/RPMS/noarch/nexus-desktop-*.rpm "$OUT/repo/"
+cp "$OUT"/rpm/RPMS/x86_64/nodo-desktop-*.rpm "$OUT/repo/" 2>/dev/null || cp "$OUT"/rpm/RPMS/noarch/nodo-desktop-*.rpm "$OUT/repo/"
 curl -fL "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$FEDORA_VERSION.noarch.rpm" \
     -o "$OUT/repo/rpmfusion-free-release.rpm"
 curl -fL "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$FEDORA_VERSION.noarch.rpm" \
@@ -49,7 +49,7 @@ RPMFUSION_FREE="https://download1.rpmfusion.org/free/fedora/releases/$FEDORA_VER
 RPMFUSION_NONFREE="https://download1.rpmfusion.org/nonfree/fedora/releases/$FEDORA_VERSION/Everything/x86_64/os/"
 (cd "$OUT/descriptions" && ./kiwi-build --kiwi-file=Fedora.kiwi --image-type=iso \
     --image-profile=KDE-Desktop-Live --output-dir "$OUT/image" \
-    -- "--add-repo=dir://$OUT/repo,rpm-md,nexus,1,false,false --add-repo=$HELIUM_REPO,rpm-md,helium,2,false,false --add-repo=$RPMFUSION_FREE,rpm-md,rpmfusion-free,3,false,false --add-repo=$RPMFUSION_NONFREE,rpm-md,rpmfusion-nonfree,4,false,false --add-package=nexus-desktop --add-package=helium-bin --add-package=steam --add-package=rpmfusion-free-release --add-package=rpmfusion-nonfree-release")
+    -- "--add-repo=dir://$OUT/repo,rpm-md,nodo,1,false,false --add-repo=$HELIUM_REPO,rpm-md,helium,2,false,false --add-repo=$RPMFUSION_FREE,rpm-md,rpmfusion-free,3,false,false --add-repo=$RPMFUSION_NONFREE,rpm-md,rpmfusion-nonfree,4,false,false --add-package=nodo-desktop --add-package=helium-bin --add-package=steam --add-package=rpmfusion-free-release --add-package=rpmfusion-nonfree-release")
 
 iso=$(find "$OUT"/image* -name '*.iso' -print -quit)
 [[ -n $iso ]] || die "KIWI no produjo ninguna ISO."
