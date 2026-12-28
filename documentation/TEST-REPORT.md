@@ -1,4 +1,4 @@
-# Informe 0.2.1
+# Informe de TONCEW OS 0.2.1
 ## Ejecutado
 - `make test`: 8 pruebas correctas (métricas y Game Boost con hardware simulado).
 - `build-iso.sh`: simulacro con herramientas falsas, anterior a los últimos cambios menores. Solo valida el recorrido.
