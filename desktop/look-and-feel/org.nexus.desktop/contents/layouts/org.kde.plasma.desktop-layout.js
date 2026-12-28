@@ -7,7 +7,7 @@ panel.addWidget("org.kde.plasma.kickoff");
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", ["applications:org.kde.dolphin.desktop",
-    "applications:org.mozilla.firefox.desktop", "applications:org.kde.konsole.desktop",
+    "applications:helium.desktop", "applications:org.kde.konsole.desktop",
     "applications:systemsettings.desktop"]);
 panel.addWidget("org.kde.plasma.panelspacer");
 panel.addWidget("org.kde.plasma.systemtray");
