@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Personalización de NEXUS
-Name[es]=Personalización de NEXUS
+Name=Personalización de TONCEW
+Name[es]=Personalización de TONCEW
 Comment=Temas, fondos y apariencia del escritorio
 Comment[es]=Temas, fondos y apariencia del escritorio
 Exec=nexus-personalizacion
 Icon=preferences-desktop-theme-global
 Terminal=false
 Categories=Settings;DesktopSettings;
-Keywords=NEXUS;tema;fondo;apariencia;personalización;
+Keywords=TONCEW;tema;fondo;apariencia;personalización;
