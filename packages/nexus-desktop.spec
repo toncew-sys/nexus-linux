@@ -1,17 +1,17 @@
 Name:       nexus-desktop
 Version:    0.2.2
-Release:    2%{?dist}
+Release:    3%{?dist}
 Summary:    Escritorio y herramientas de NEXUS OS
 License:    GPL-3.0-or-later
 Source0:    %{name}-%{version}.tar.gz
 BuildArch:  noarch
 BuildRequires: make, systemd-rpm-macros
-Requires:   python3, plasma-workspace, plasma-systemsettings, kdialog, pciutils, flatpak
+Requires:   python3, plasma-workspace, plasma-systemsettings, kdialog, pciutils, usbutils, fwupd, dnf5, flatpak
 Requires:   gamemode, mangohud, gamescope, lutris, wine, vulkan-tools
 Requires:   langpacks-es, glibc-langpack-es, kde-l10n-es, helium-bin
 
 %description
-Escritorio NEXUS OS en español, navegador Helium, personalización KDE, tema, fondo, Game Boost y monitor de hardware.
+Escritorio NEXUS OS en español, navegador Helium, personalización KDE, centro de controladores y firmware, Game Boost y monitor de hardware.
 
 %prep
 %autosetup
@@ -29,8 +29,10 @@ fi
 %files
 %{_bindir}/nexus
 %{_bindir}/nexus-personalizacion
+%{_bindir}/nexus-drivers
 %{_bindir}/nexus-setup-gaming
 %{_datadir}/applications/nexus-personalizacion.desktop
+%{_datadir}/applications/nexus-drivers.desktop
 %{_datadir}/nexus-os
 %{_datadir}/color-schemes/Nexus*.colors
 %{_datadir}/plasma/look-and-feel/org.nexus.desktop
