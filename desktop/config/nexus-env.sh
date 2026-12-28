@@ -1,4 +1,4 @@
-# Valores predeterminados del escritorio TONCEW OS.
-# La localización inicial del sistema se establece en /etc/locale.conf.
-# No exportar LANG/LANGUAGE aquí: así KDE puede respetar el idioma elegido por cada usuario.
-export XDG_CONFIG_DIRS="/etc/xdg/nexus:${XDG_CONFIG_DIRS:-/etc/xdg}"
+# Valores predeterminados del escritorio NODO OS.
+# La localización inicial se establece en /etc/locale.conf.
+# KDE respeta el idioma elegido por cada usuario.
+export XDG_CONFIG_DIRS="/etc/xdg/nodo:${XDG_CONFIG_DIRS:-/etc/xdg}"
