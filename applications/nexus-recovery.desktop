@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NEXUS Recovery
+Name[es]=Recuperación de NEXUS
+Comment=Administra instantáneas Snapper cuando están configuradas
+Comment[es]=Administra instantáneas Snapper cuando están configuradas
+Exec=nexus-recovery
+Icon=document-revert
+Terminal=false
+Categories=System;Settings;
