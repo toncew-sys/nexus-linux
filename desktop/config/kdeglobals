@@ -1,0 +1,5 @@
+[KDE]
+LookAndFeelPackage=org.nexus.desktop
+
+[General]
+ColorScheme=NexusDark

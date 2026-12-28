@@ -1,0 +1,6 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": { "Id": "org.nexus.desktop", "Name": "NEXUS Dark", "Description": "Escritorio NEXUS OS",
+               "Version": "0.2", "License": "GPL-3.0-or-later" },
+  "X-Plasma-APIVersion": "2"
+}

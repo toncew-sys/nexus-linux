@@ -1,0 +1,17 @@
+#!/bin/bash
+# Instala Steam (RPM Fusion) y Heroic (Flathub). Pide confirmación antes de tocar nada.
+set -euo pipefail
+echo "Se añadirán los repositorios de terceros RPM Fusion (free y nonfree) y Flathub,"
+echo "y se instalarán Steam y Heroic. Contienen software no libre."
+read -rp "¿Continuar? [s/N] " r
+[[ $r == [sS] ]] || exit 0
+v=$(rpm -E %fedora)
+sudo dnf install "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$v.noarch.rpm" \
+                 "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$v.noarch.rpm"
+sudo dnf install steam
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub com.heroicgameslauncher.hgl
+if lspci | grep -Eiq '(vga|3d).*nvidia'; then
+  echo "GPU NVIDIA detectada. Controlador propietario (opcional):  sudo dnf install akmod-nvidia"
+  echo "Con Secure Boot hay que firmar el módulo; consulta antes la guía de RPM Fusion."
+fi

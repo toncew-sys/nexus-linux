@@ -1,0 +1,19 @@
+DESTDIR ?=
+S = $(DESTDIR)/usr/share
+
+install:
+	install -d $(S)/nexus-os/nexus $(S)/nexus-os/wallpapers $(S)/color-schemes $(S)/plasma/look-and-feel
+	install -m644 applications/nexus/*.py $(S)/nexus-os/nexus/
+	install -m644 wallpapers/nexus.svg $(S)/nexus-os/wallpapers/
+	install -m644 desktop/color-schemes/*.colors $(S)/color-schemes/
+	cp -r desktop/look-and-feel/org.nexus.desktop $(S)/plasma/look-and-feel/
+	install -Dm755 applications/nexus.sh $(DESTDIR)/usr/bin/nexus
+	install -Dm755 gaming/nexus-setup-gaming $(DESTDIR)/usr/bin/nexus-setup-gaming
+	install -Dm644 gaming/nexus-boost.service $(DESTDIR)/usr/lib/systemd/user/nexus-boost.service
+	install -Dm644 desktop/config/kdeglobals $(DESTDIR)/etc/xdg/nexus/kdeglobals
+	install -Dm644 desktop/config/nexus-env.sh $(DESTDIR)/etc/xdg/plasma-workspace/env/nexus.sh
+
+test:
+	PYTHONPATH=applications python3 -m unittest discover -s tests -v
+
+.PHONY: install test
