@@ -10,6 +10,8 @@ install:
 	install -Dm755 applications/nexus.sh $(DESTDIR)/usr/bin/nexus
 	install -Dm755 applications/nexus-personalizacion $(DESTDIR)/usr/bin/nexus-personalizacion
 	install -Dm644 applications/nexus-personalizacion.desktop $(S)/applications/nexus-personalizacion.desktop
+	install -Dm755 applications/nexus-drivers $(DESTDIR)/usr/bin/nexus-drivers
+	install -Dm644 applications/nexus-drivers.desktop $(S)/applications/nexus-drivers.desktop
 	install -Dm755 gaming/nexus-setup-gaming $(DESTDIR)/usr/bin/nexus-setup-gaming
 	install -Dm644 gaming/nexus-boost.service $(DESTDIR)/usr/lib/systemd/user/nexus-boost.service
 	install -Dm644 desktop/config/kdeglobals $(DESTDIR)/etc/xdg/nexus/kdeglobals
