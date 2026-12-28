@@ -1,4 +1,4 @@
-# NEXUS Update Center y Recovery
+# TONCEW Update Center y Recovery
 
 ## Update Center
 Usa DNF y los repositorios habilitados del sistema para consultar e instalar actualizaciones. La instalación requiere confirmación y autenticación; puede actualizar kernel y controladores. Reinicia si Fedora lo solicita.
