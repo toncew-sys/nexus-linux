@@ -8,7 +8,7 @@
 | Debian estable | Muy estable | El hardware y los controladores nuevos llegan tarde |
 | Orientadas a juegos (p. ej. CachyOS, Bazzite) | Ya optimizadas | Derivar de ellas añade una dependencia de terceros |
 
-Se eligió Fedora por controladores actuales y porque el mismo sistema de construcción oficial permite añadir NEXUS como un solo paquete.
+Se eligió Fedora por controladores actuales y porque el mismo sistema de construcción oficial permite añadir TONCEW como un solo paquete.
 El rendimiento frente a otras bases no se ha medido.
 
 ## Piezas
