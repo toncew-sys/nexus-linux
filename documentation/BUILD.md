@@ -15,7 +15,7 @@ Activa la virtualización (Intel VT-x o AMD SVM) en la BIOS.
 - La ISO "Fedora KDE Plasma Desktop 45" x86_64 (fedoraproject.org/kde).
 
 ## 3. Crear la VM en VirtualBox
-1. Nueva: nombre `nexus-build`, tipo Linux, Fedora (64 bits). Elige la ISO y omite la instalación desatendida.
+1. Nueva: nombre `toncew-build`, tipo Linux, Fedora (64 bits). Elige la ISO y omite la instalación desatendida.
 2. 8192 MB de RAM, 4 CPU, disco de 80 GB. Marca **Habilitar EFI**.
 3. Pantalla: VMSVGA, 128 MB, aceleración 3D. Red: NAT.
 
@@ -37,7 +37,7 @@ Descarga el ZIP desde Firefox dentro de la VM y en Konsole:
     make test
     sudo ./scripts/build-iso.sh 2>&1 | tee build.log
 
-Antes, toma una instantánea de la VM. Resultado: `release/NEXUS-OS-0.2.1-x86_64.iso` y `SHA256SUMS`.
+Antes, toma una instantánea de la VM. Resultado: `release/TONCEW-OS-0.2.1-x86_64.iso` y `SHA256SUMS`.
 
 ## 6. Pasar la ISO a Windows
 En la VM: `sudo systemctl enable --now sshd`.
@@ -45,11 +45,11 @@ VirtualBox > Configuración > Red > Avanzadas > Reenvío de puertos: TCP, anfitr
 En PowerShell (cambia `usuario` y la carpeta):
 
     scp -P 2222 usuario@127.0.0.1:Downloads/nexus-linux/release/* .
-    Get-FileHash .\NEXUS-OS-0.2.1-x86_64.iso
+    Get-FileHash .\TONCEW-OS-0.2.1-x86_64.iso
 
 El hash debe coincidir con SHA256SUMS. En VMware usa la IP de la VM (`ip a`) con el puerto 22.
 
 ## 7. Probar
-VM nueva `nexus-test` con las cifras de la tabla, EFI activado, Secure Boot desactivado y la ISO de NEXUS.
+VM nueva `toncew-test` con las cifras de la tabla, EFI activado, Secure Boot desactivado y la ISO de TONCEW.
 Comprueba en este orden: arranque Live, escritorio, instalación en el disco virtual, reinicio sin ISO.
 Una VM no sirve para medir rendimiento en juegos.
