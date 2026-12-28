@@ -12,6 +12,7 @@ install:
 	install -Dm644 gaming/nexus-boost.service $(DESTDIR)/usr/lib/systemd/user/nexus-boost.service
 	install -Dm644 desktop/config/kdeglobals $(DESTDIR)/etc/xdg/nexus/kdeglobals
 	install -Dm644 desktop/config/nexus-env.sh $(DESTDIR)/etc/xdg/plasma-workspace/env/nexus.sh
+	install -Dm644 desktop/config/mimeapps.list $(DESTDIR)/etc/xdg/mimeapps.list
 
 test:
 	PYTHONPATH=applications python3 -m unittest discover -s tests -v
