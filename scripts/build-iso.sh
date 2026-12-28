@@ -3,12 +3,11 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=${OUT:-/var/tmp/nexus-build}
-NEXUS_VERSION=0.2.1
+NEXUS_VERSION=0.2.2
 MIN_GB=${MIN_GB:-40}
 die(){ echo "ERROR: $*" >&2; exit 1; }
 
 [[ $EUID -eq 0 ]] || die "ejecuta con sudo."
-# os-release define VERSION, ID, NAME...: se lee en una subshell para no pisar variables
 os=$(. "${OS_RELEASE:-/etc/os-release}" && echo "$ID $VERSION_ID")
 [[ $os == "fedora 45" ]] || die "se necesita Fedora 45 (tienes: $os)."
 [[ $(uname -m) == x86_64 ]] || die "se necesita un equipo x86_64."
@@ -21,27 +20,27 @@ dnf -y install kiwi kiwi-systemdeps distribution-gpg-keys \
 rm -rf "$OUT/rpm" "$OUT/repo" "$OUT/image"*
 mkdir -p "$OUT"/rpm/SOURCES "$OUT/repo"
 
-# 1. paquete nexus-desktop
+# 1. Paquete NEXUS: localización española y Helium como navegador predeterminado.
 tar -C "$ROOT" --transform "s,^\.,nexus-desktop-$NEXUS_VERSION," --exclude=./release --exclude=./build.log --exclude=./.github \
     -czf "$OUT/rpm/SOURCES/nexus-desktop-$NEXUS_VERSION.tar.gz" .
 rpmbuild --define "_topdir $OUT/rpm" -bb "$ROOT/packages/nexus-desktop.spec"
 cp "$OUT"/rpm/RPMS/noarch/nexus-desktop-*.rpm "$OUT/repo/"
 createrepo_c "$OUT/repo"
 
-# 2. descripciones oficiales de Fedora, sin modificarlas
+# 2. Descripciones oficiales de Fedora.
 [[ -d $OUT/descriptions ]] || git clone --depth 1 -b f45 \
     https://forge.fedoraproject.org/releng/kiwi-descriptions.git "$OUT/descriptions"
 git -C "$OUT/descriptions" rev-parse HEAD | tee "$OUT/descriptions.commit"
-# Fedora 45 kiwi-descriptions currently calls a KIWI option removed from kiwi-ng.
-# Strip it from the upstream helper when present; it only controls terminal colors.
 if grep -q -- "--color-output" "$OUT/descriptions/kiwi-build"; then
     sed -i "s/--color-output//g" "$OUT/descriptions/kiwi-build"
 fi
 
-# 3. ISO KDE Live + NEXUS (lo que va tras "--" debe ser un solo argumento)
+# 3. Repositorio COPR publicado por el proyecto Helium para Fedora 45.
+HELIUM_REPO="https://download.copr.fedorainfracloud.org/results/imput/helium/fedora-45-x86_64/"
+# 4. ISO KDE Live + NEXUS. La lista de argumentos de KIWI se pasa como un solo argumento.
 (cd "$OUT/descriptions" && ./kiwi-build --kiwi-file=Fedora.kiwi --image-type=iso \
     --image-profile=KDE-Desktop-Live --output-dir "$OUT/image" \
-    -- "--add-repo=dir://$OUT/repo,rpm-md,nexus,1,false,false --add-package=nexus-desktop")
+    -- "--add-repo=dir://$OUT/repo,rpm-md,nexus,1,false,false --add-repo=$HELIUM_REPO,rpm-md,helium,2,false,false --add-package=nexus-desktop --add-package=helium-bin")
 
 iso=$(find "$OUT"/image* -name '*.iso' -print -quit)
 [[ -n $iso ]] || die "KIWI no produjo ninguna ISO."
