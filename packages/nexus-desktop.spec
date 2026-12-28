@@ -21,6 +21,12 @@ Escritorio NEXUS OS en español, navegador Helium, tema, fondo, Game Boost y mon
 install -d %{buildroot}/usr/lib/systemd/user/graphical-session.target.wants
 ln -s ../nexus-boost.service %{buildroot}/usr/lib/systemd/user/graphical-session.target.wants/
 
+%posttrans
+# Define el idioma del sistema sin empaquetar ni apropiarse de /etc/locale.conf.
+if [ ! -e /etc/locale.conf ] || grep -Eq '^LANG=(C|C\.UTF-8|en_US\.UTF-8)$' /etc/locale.conf; then
+    printf 'LANG=es_MX.UTF-8\nLANGUAGE=es_MX:es\n' > /etc/locale.conf
+fi
+
 %files
 %{_bindir}/nexus
 %{_bindir}/nexus-setup-gaming
@@ -29,7 +35,6 @@ ln -s ../nexus-boost.service %{buildroot}/usr/lib/systemd/user/graphical-session
 %{_datadir}/plasma/look-and-feel/org.nexus.desktop
 %{_userunitdir}/nexus-boost.service
 %{_userunitdir}/graphical-session.target.wants/nexus-boost.service
-%config(noreplace) %{_sysconfdir}/locale.conf
 %config(noreplace) %{_sysconfdir}/xdg/mimeapps.list
 %config(noreplace) %{_sysconfdir}/xdg/nexus/kdeglobals
 %config(noreplace) %{_sysconfdir}/xdg/plasma-workspace/env/nexus.sh
