@@ -1,4 +1,4 @@
-# NEXUS Driver Center
+# TONCEW Driver Center
 
 El Centro de controladores permite:
 - Inventariar dispositivos PCI, controladores del kernel y USB mediante `lspci` y `lsusb`.
@@ -15,4 +15,4 @@ El Centro de controladores permite:
 - El usuario confirma las operaciones; nunca se instalan actualizaciones de forma silenciosa.
 - Algunos cambios requieren reiniciar.
 
-Abrir desde el menú: **Centro de controladores de NEXUS**.
+Abrir desde el menú: **Centro de controladores de TONCEW**.
