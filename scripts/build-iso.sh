@@ -31,8 +31,14 @@ createrepo_c "$OUT/repo"
 [[ -d $OUT/descriptions ]] || git clone --depth 1 -b f45 \
     https://forge.fedoraproject.org/releng/kiwi-descriptions.git "$OUT/descriptions"
 git -C "$OUT/descriptions" rev-parse HEAD | tee "$OUT/descriptions.commit"
-if grep -q -- "--color-output" "$OUT/descriptions/kiwi-build"; then
-    sed -i "s/--color-output//g" "$OUT/descriptions/kiwi-build"
+
+# La versión de kiwi-ng instalada en Fedora 45 no reconoce --color-output.
+# Eliminarlo del lanzador oficial antes de ejecutarlo y fallar pronto si reaparece.
+if grep -q -- '--color-output' "$OUT/descriptions/kiwi-build"; then
+    sed -i 's/--color-output//g' "$OUT/descriptions/kiwi-build"
+fi
+if grep -q -- '--color-output' "$OUT/descriptions/kiwi-build"; then
+    die "No se pudo retirar la opción incompatible --color-output de kiwi-build."
 fi
 
 # 3. Repositorio COPR publicado por el proyecto Helium para Fedora 45.
