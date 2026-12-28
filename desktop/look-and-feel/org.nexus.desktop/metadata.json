@@ -1,6 +1,6 @@
 {
   "KPackageStructure": "Plasma/LookAndFeel",
-  "KPlugin": { "Id": "org.nexus.desktop", "Name": "NEXUS Dark", "Description": "Escritorio NEXUS OS",
+  "KPlugin": { "Id": "org.nexus.desktop", "Name": "TONCEW Dark", "Description": "Escritorio TONCEW OS",
                "Version": "0.2", "License": "GPL-3.0-or-later" },
   "X-Plasma-APIVersion": "2"
 }
