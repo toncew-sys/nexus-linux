@@ -2,99 +2,59 @@
 # Centro seguro de controladores y firmware para Fedora/NEXUS OS.
 set -euo pipefail
 export LANG=C.UTF-8
-
 need(){ command -v "$1" >/dev/null 2>&1; }
-info() { kdialog --title "NEXUS Driver Center" --msgbox "$1"; }
-warn() { kdialog --title "NEXUS Driver Center" --sorry "$1"; }
+info(){ kdialog --title "NEXUS Driver Center" --msgbox "$1"; }
+warn(){ kdialog --title "NEXUS Driver Center" --sorry "$1"; }
 
-hardware_report() {
-    local report=""
-    if need lspci; then
-        report+="PCI / controladores:\n$(lspci -nnk 2>/dev/null | grep -E '^[0-9a-f:.]+ |Kernel driver in use:|Kernel modules:' || true)\n\n"
-    else
-        report+="No está disponible lspci.\n\n"
-    fi
-    if need lsusb; then
-        report+="USB:\n$(lsusb 2>/dev/null || true)\n\n"
-    fi
-    if need fwupdmgr; then
-        report+="Dispositivos compatibles con firmware LVFS:\n$(fwupdmgr get-devices 2>/dev/null | head -80 || true)\n"
-    else
-        report+="fwupd no está instalado; no se puede consultar firmware LVFS.\n"
-    fi
-    printf '%b' "$report"
+hardware_report(){
+  local report=""
+  if need lspci; then
+    report+="PCI / controladores:\n$(lspci -nnk 2>/dev/null || true)\n\n"
+  else report+="No está disponible lspci.\n\n"; fi
+  if need lsusb; then report+="USB:\n$(lsusb 2>/dev/null || true)\n\n"; fi
+  if need fwupdmgr; then
+    report+="Dispositivos compatibles con firmware LVFS:\n$(fwupdmgr get-devices 2>/dev/null | head -80 || true)\n"
+  else report+="fwupd no está instalado; no se puede consultar firmware LVFS.\n"; fi
+  printf '%b' "$report"
 }
 
-driver_updates() {
-    local list
-    if ! need dnf; then
-        warn "No se encontró DNF. Esta función requiere Fedora."
-        return 1
-    fi
-    # Los controladores de Linux suelen venir en el kernel o Mesa. Solo se proponen
-    # actualizaciones de paquetes conocidos; nunca se instalan RPM externos.
-    list=$(dnf -q repoquery --upgrades --qf '%{name}' 2>/dev/null | sort -u | grep -E '^(kernel(|-core|-modules|-modules-core|-modules-extra|-devel)|linux-firmware|mesa(|-dri-drivers|-vulkan-drivers|-libGL|-libEGL)|xorg-x11-drv-|akmod-|kmod-|nvidia-|broadcom-wl|bluez|alsa-|pipewire)' || true)
-    printf '%s' "$list"
-}
-
-show_updates() {
-    local packages firmware
-    packages=$(driver_updates) || return 1
-    firmware=""
-    if need fwupdmgr; then
-        firmware=$(fwupdmgr get-updates 2>&1 || true)
-    fi
-    local msg="Actualizaciones de controladores detectadas:\n\n"
-    if [[ -n "$packages" ]]; then
-        msg+="$packages\n"
-    else
-        msg+="No se encontraron actualizaciones de paquetes de controladores conocidos.\n"
-    fi
-    msg+="\nFirmware (fwupd/LVFS):\n"
-    if [[ -n "$firmware" ]]; then msg+="$firmware"; else msg+="No hay actualizaciones LVFS disponibles o el dispositivo no es compatible."; fi
-    printf '%s' "$msg"
+driver_updates(){
+  local raw
+  need dnf || { warn "No se encontró DNF. Esta función requiere Fedora."; return 1; }
+  # Drivers Linux suelen formar parte del kernel/Mesa; solo filtra paquetes oficiales.
+  raw=$(dnf -q repoquery --upgrades --qf '%{name}' 2>/dev/null || true)
+  printf '%s\n' "$raw" | sort -u | grep -E '^(kernel(-core|-modules|-modules-core|-modules-extra|-devel)?|linux-firmware|mesa(-dri-drivers|-vulkan-drivers|-libGL|-libEGL)?|xorg-x11-drv-|akmod-|kmod-|nvidia-|broadcom-wl|bluez|alsa-|pipewire)' || true
 }
 
 while true; do
-    choice=$(kdialog --title "NEXUS Driver Center" --menu "Detecta tu hardware y busca controladores y firmware compatibles:" \
-        scan "Detectar componentes instalados" \
-        check "Buscar actualizaciones" \
-        install "Instalar actualizaciones de controladores" \
-        firmware "Buscar / instalar firmware LVFS" \
-        exit "Cerrar") || exit 0
-    case "$choice" in
-        scan)
-            report=$(hardware_report)
-            kdialog --title "Hardware detectado" --textbox <(printf '%s' "$report") 760 560
-            ;;
-        check)
-            msg=$(show_updates) || continue
-            kdialog --title "Resultado de búsqueda" --textbox <(printf '%s' "$msg") 760 560
-            ;;
-        install)
-            packages=$(driver_updates) || continue
-            if [[ -z "$packages" ]]; then
-                info "No hay actualizaciones disponibles para los paquetes de controladores conocidos."
-                continue
-            fi
-            if kdialog --yesno "Se actualizarán estos paquetes desde los repositorios configurados de Fedora:\n\n$packages\n\nEsto puede actualizar kernel, Mesa o módulos. ¿Continuar?"; then
-                # pkexec solicita autenticación. No se usa --allowerasing ni repositorios de terceros.
-                pkexec dnf upgrade --refresh --best $packages
-                info "La operación de DNF terminó. Revisa su salida; algunos cambios requieren reiniciar."
-            fi
-            ;;
-        firmware)
-            if ! need fwupdmgr; then
-                warn "fwupd no está instalado. Instálalo desde Fedora y vuelve a intentarlo."
-                continue
-            fi
-            if ! kdialog --yesno "Se consultará LVFS para actualizaciones de firmware firmadas y compatibles. La actualización puede requerir alimentación conectada y reinicio. ¿Continuar?"; then
-                continue
-            fi
-            pkexec fwupdmgr refresh --force
-            pkexec fwupdmgr update
-            info "fwupd terminó. Sigue las instrucciones del fabricante y reinicia si se solicita."
-            ;;
-        exit|"") exit 0 ;;
-    esac
+  choice=$(kdialog --title "NEXUS Driver Center" --menu "Detecta tu hardware y busca controladores y firmware compatibles:" scan "Detectar componentes instalados" check "Buscar actualizaciones" install "Instalar actualizaciones de controladores" firmware "Buscar / instalar firmware LVFS" exit "Cerrar") || exit 0
+  case "$choice" in
+    scan)
+      report=$(hardware_report)
+      kdialog --title "Hardware detectado" --textbox <(printf '%s' "$report") 760 560
+      ;;
+    check)
+      packages=$(driver_updates) || continue
+      firmware="No disponible o sin dispositivos compatibles."
+      if need fwupdmgr; then firmware=$(fwupdmgr get-updates 2>&1 || true); fi
+      kdialog --title "Actualizaciones detectadas" --textbox <(printf 'Paquetes de controladores:\n%s\n\nFirmware LVFS:\n%s\n' "${packages:-Sin actualizaciones conocidas}" "$firmware") 760 560
+      ;;
+    install)
+      packages=$(driver_updates) || continue
+      [[ -n "$packages" ]] || { info "No hay actualizaciones disponibles para los paquetes de controladores conocidos."; continue; }
+      mapfile -t pkgs <<< "$packages"
+      if kdialog --yesno "Se actualizarán estos paquetes desde los repositorios configurados de Fedora:\n\n$packages\n\n¿Continuar?"; then
+        pkexec dnf upgrade --refresh --best "${pkgs[@]}"
+        info "DNF terminó. Algunos cambios pueden requerir reiniciar."
+      fi
+      ;;
+    firmware)
+      need fwupdmgr || { warn "fwupd no está instalado."; continue; }
+      kdialog --yesno "Se consultará LVFS para firmware firmado y compatible. Conecta el equipo a la corriente y no lo apagues durante el proceso. ¿Continuar?" || continue
+      pkexec fwupdmgr refresh --force
+      pkexec fwupdmgr update
+      info "fwupd terminó. Sigue las instrucciones del fabricante y reinicia si se solicita."
+      ;;
+    exit|"") exit 0 ;;
+  esac
 done
