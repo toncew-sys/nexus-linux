@@ -4,6 +4,8 @@
 - Helium incluido desde el COPR del proyecto para Fedora 45.
 - Helium configurado como navegador predeterminado y acceso directo de la barra.
 - Firefox deja de ser el acceso directo predeterminado; no se fuerza su desinstalación del perfil Live.
+- Añadido Centro de Personalización de NEXUS: temas oscuro/claro, selector de fondo y acceso a opciones avanzadas de KDE.
+- Instalador del lanzador y dependencias de personalización integrados al paquete RPM.
 
 # 0.2.1 (sin publicar)
 - Corregido: `build-iso.sh` sobrescribía su versión al leer os-release.
