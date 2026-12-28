@@ -1,55 +1,39 @@
-# Construir la ISO (anfitrión Windows)
+# Construir TONCEW OS 0.2.2 (anfitrión Windows)
 
-## 1. Requisitos del equipo
-| | VM de construcción | VM de prueba |
-|---|---|---|
-| RAM | 8 GB (mínimo 6) | 4-6 GB |
-| Procesadores | 4 (mínimo 2) | 2-4 |
-| Disco (dinámico) | 80 GB | 40 GB |
+## Requisitos
+- VirtualBox 7 o VMware Workstation.
+- VM Fedora 45 x86_64 con conexión a Internet.
+- Para compilar: 8 GB RAM recomendados (6 GB mínimo), 4 CPU y 80 GB de disco libre.
+- Para probar: 4-6 GB RAM, 2-4 CPU y 40 GB de disco virtual.
+- Virtualización Intel VT-x o AMD SVM habilitada en BIOS/UEFI.
 
-Con 16 GB en el equipo vas holgado. Con 8 GB, asigna 5 GB, cierra otros programas y usa una sola VM a la vez.
-Activa la virtualización (Intel VT-x o AMD SVM) en la BIOS.
+## Preparar la VM
+1. Crea una VM Linux/Fedora de 64 bits.
+2. Asigna 8 GB RAM, 4 CPU y disco dinámico de 80 GB.
+3. Activa EFI, red NAT y pantalla VMSVGA con 128 MB.
+4. Instala Fedora 45 KDE en el disco virtual, actualiza y reinicia:
 
-## 2. Programas
-- VirtualBox 7 (virtualbox.org), o VMware Workstation Pro, gratuito para uso personal.
-- La ISO "Fedora KDE Plasma Desktop 45" x86_64 (fedoraproject.org/kde).
+       sudo dnf upgrade --refresh
+       sudo reboot
 
-## 3. Crear la VM en VirtualBox
-1. Nueva: nombre `toncew-build`, tipo Linux, Fedora (64 bits). Elige la ISO y omite la instalación desatendida.
-2. 8192 MB de RAM, 4 CPU, disco de 80 GB. Marca **Habilitar EFI**.
-3. Pantalla: VMSVGA, 128 MB, aceleración 3D. Red: NAT.
+## Construir
+Descarga y descomprime el código del repositorio TONCEW OS. En Konsole, entra a la carpeta del proyecto y ejecuta:
 
-En VMware: mismas cifras; firmware UEFI en Options > Advanced.
-
-## 4. Instalar Fedora
-Arranca, elige instalar en el disco, usa el disco virtual completo (no toca tu Windows), crea tu usuario y reinicia.
-Si vuelve a salir el entorno Live, apaga y quita la ISO de la unidad óptica. Después:
-
-    sudo dnf upgrade --refresh
-    reboot
-
-## 5. Construir
-Descarga el ZIP desde Firefox dentro de la VM y en Konsole:
-
-    cd ~/Downloads        # o ~/Descargas
-    unzip nexus-linux-0.2.1.zip
-    cd nexus-linux
     make test
     sudo ./scripts/build-iso.sh 2>&1 | tee build.log
 
-Antes, toma una instantánea de la VM. Resultado: `release/TONCEW-OS-0.2.1-x86_64.iso` y `SHA256SUMS`.
+La construcción requiere conexión a los repositorios Fedora/COPR y espacio libre. El script comprueba Fedora 45, arquitectura x86_64 y espacio disponible. La ISO y su archivo SHA256SUMS se guardan en release/.
 
-## 6. Pasar la ISO a Windows
-En la VM: `sudo systemctl enable --now sshd`.
-VirtualBox > Configuración > Red > Avanzadas > Reenvío de puertos: TCP, anfitrión 127.0.0.1:2222, invitado puerto 22.
-En PowerShell (cambia `usuario` y la carpeta):
+## Construcción automática en GitHub
+Abre Actions en el repositorio y ejecuta Construir ISO de TONCEW OS. Al finalizar correctamente, descarga el artefacto TONCEW-OS-ISO, además de registro y capturas-de-arranque para revisar el log y las pruebas de inicio.
 
-    scp -P 2222 usuario@127.0.0.1:Downloads/nexus-linux/release/* .
-    Get-FileHash .\TONCEW-OS-0.2.1-x86_64.iso
+## Verificar y probar
+En PowerShell, calcula el hash:
 
-El hash debe coincidir con SHA256SUMS. En VMware usa la IP de la VM (`ip a`) con el puerto 22.
+    Get-FileHash .\TONCEW-OS-0.2.2-x86_64.iso -Algorithm SHA256
 
-## 7. Probar
-VM nueva `toncew-test` con las cifras de la tabla, EFI activado, Secure Boot desactivado y la ISO de TONCEW.
-Comprueba en este orden: arranque Live, escritorio, instalación en el disco virtual, reinicio sin ISO.
-Una VM no sirve para medir rendimiento en juegos.
+Compara el resultado con SHA256SUMS. No instales una ISO cuyo hash no coincida.
+
+Primero prueba en una VM nueva: arranque Live, escritorio KDE, red, audio y gráficos. Si el instalador Fedora está presente, prueba la instalación en un disco virtual vacío. No selecciones discos físicos con datos. Después de instalar, retira la ISO y comprueba el primer arranque.
+
+Una prueba de arranque QEMU no sustituye una prueba completa de instalación ni una validación en hardware real. Una VM tampoco sirve para medir rendimiento de juegos.
