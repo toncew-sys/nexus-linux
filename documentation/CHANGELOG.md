@@ -1,3 +1,10 @@
+# 0.2.2 (en preparación)
+- Español de México como idioma y configuración regional predeterminados.
+- Paquetes de idioma español para Fedora y KDE.
+- Helium incluido desde el COPR del proyecto para Fedora 45.
+- Helium configurado como navegador predeterminado y acceso directo de la barra.
+- Firefox deja de ser el acceso directo predeterminado; no se fuerza su desinstalación del perfil Live.
+
 # 0.2.1 (sin publicar)
 - Corregido: `build-iso.sh` sobrescribía su versión al leer os-release.
 - Añadida la dependencia `distribution-gpg-keys`; se usa `kiwi-build` oficial.
