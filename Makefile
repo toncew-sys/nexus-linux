@@ -12,6 +12,10 @@ install:
 	install -Dm644 applications/nexus-personalizacion.desktop $(S)/applications/nexus-personalizacion.desktop
 	install -Dm755 applications/nexus-drivers $(DESTDIR)/usr/bin/nexus-drivers
 	install -Dm644 applications/nexus-drivers.desktop $(S)/applications/nexus-drivers.desktop
+	install -Dm755 applications/nexus-updates $(DESTDIR)/usr/bin/nexus-updates
+	install -Dm644 applications/nexus-updates.desktop $(S)/applications/nexus-updates.desktop
+	install -Dm755 applications/nexus-recovery $(DESTDIR)/usr/bin/nexus-recovery
+	install -Dm644 applications/nexus-recovery.desktop $(S)/applications/nexus-recovery.desktop
 	install -Dm755 gaming/nexus-setup-gaming $(DESTDIR)/usr/bin/nexus-setup-gaming
 	install -Dm644 gaming/nexus-boost.service $(DESTDIR)/usr/lib/systemd/user/nexus-boost.service
 	install -Dm644 desktop/config/kdeglobals $(DESTDIR)/etc/xdg/nexus/kdeglobals
@@ -20,5 +24,6 @@ install:
 
 test:
 	PYTHONPATH=applications python3 -m unittest discover -s tests -v
+	bash -n applications/nexus.sh applications/nexus-personalizacion applications/nexus-drivers applications/nexus-updates applications/nexus-recovery gaming/nexus-setup-gaming scripts/build-iso.sh
 
 .PHONY: install test
