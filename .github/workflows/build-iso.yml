@@ -1,4 +1,4 @@
-name: Construir ISO de TONCEW OS
+name: Construir ISO de NODO OS
 on:
   workflow_dispatch:
   push:
@@ -8,7 +8,7 @@ on:
       - feature/nodo-os-iso6
 
 concurrency:
-  group: toncew-iso-${{ github.ref }}
+  group: nodo-iso-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(release/TONCEW-OS-*.iso)
+          files=(release/NODO-OS-*.iso)
           [[ ${#files[@]} -eq 1 ]] || { echo "Se esperaba exactamente una ISO; encontradas: ${#files[@]}"; exit 1; }
           [[ -s "${files[0]}" ]] || { echo "La ISO está vacía"; exit 1; }
           (cd release && sha256sum --check SHA256SUMS)
@@ -93,7 +93,7 @@ jobs:
       - name: ISO y suma SHA-256
         uses: actions/upload-artifact@v6
         with:
-          name: TONCEW-OS-ISO
+          name: NODO-OS-ISO
           path: |
             release/TONCEW-OS-*.iso
             release/SHA256SUMS
