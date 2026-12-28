@@ -1,14 +1,36 @@
 #!/usr/bin/bash
 set -euo pipefail
+
 command -v kdialog >/dev/null 2>&1 || { printf '%s\n' "Falta kdialog (instala el paquete kdialog)." >&2; exit 1; }
 command -v plasma-apply-colorscheme >/dev/null 2>&1 || { kdialog --error "No se encontró plasma-apply-colorscheme. Comprueba la instalación de KDE Plasma."; exit 1; }
+
 while true; do
- choice=$(kdialog --title "TONCEW OS · Personalización" --menu "Personaliza la apariencia de tu escritorio:" dark "Tema oscuro TONCEW" light "Tema claro TONCEW" wallpaper "Elegir fondo de pantalla" settings "Más opciones de apariencia" done "Cerrar") || exit 0
- case "$choice" in
-  dark) plasma-apply-colorscheme --apply NexusDark && kdialog --passivepopup "Tema oscuro aplicado." 3 ;;
-  light) plasma-apply-colorscheme --apply NexusLight && kdialog --passivepopup "Tema claro aplicado." 3 ;;
-  wallpaper) if command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then file=$(kdialog --getopenfilename "$HOME/Pictures" "Imágenes (*.png *.jpg *.jpeg *.webp *.bmp)") || continue; [[ -n "$file" && -f "$file" ]] || continue; plasma-apply-wallpaperimage "$file" && kdialog --passivepopup "Fondo de pantalla actualizado." 3; else kdialog --error "No se encontró la herramienta de fondos de KDE Plasma."; fi ;;
-  settings) if command -v systemsettings >/dev/null 2>&1; then systemsettings kcm_lookandfeel >/dev/null 2>&1 &; else kdialog --error "No se encontró Configuración del sistema de KDE."; fi ;;
-  done|"") exit 0 ;;
- esac
+    choice=$(kdialog --title "TONCEW OS · Personalización" --menu "Personaliza la apariencia de tu escritorio:" \
+        dark "Tema oscuro TONCEW" \
+        light "Tema claro TONCEW" \
+        wallpaper "Elegir fondo de pantalla" \
+        settings "Más opciones de apariencia" \
+        done "Cerrar") || exit 0
+
+    case "$choice" in
+        dark) plasma-apply-colorscheme --apply NexusDark && kdialog --passivepopup "Tema oscuro aplicado." 3 ;;
+        light) plasma-apply-colorscheme --apply NexusLight && kdialog --passivepopup "Tema claro aplicado." 3 ;;
+        wallpaper)
+            if command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
+                file=$(kdialog --getopenfilename "$HOME/Pictures" "Imágenes (*.png *.jpg *.jpeg *.webp *.bmp)") || continue
+                [[ -n "$file" && -f "$file" ]] || continue
+                plasma-apply-wallpaperimage "$file" && kdialog --passivepopup "Fondo de pantalla actualizado." 3
+            else
+                kdialog --error "No se encontró la herramienta de fondos de KDE Plasma."
+            fi
+            ;;
+        settings)
+            if command -v systemsettings >/dev/null 2>&1; then
+                systemsettings kcm_lookandfeel >/dev/null 2>&1 &
+            else
+                kdialog --error "No se encontró Configuración del sistema de KDE."
+            fi
+            ;;
+        done|"") exit 0 ;;
+    esac
 done
