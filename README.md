@@ -1,7 +1,7 @@
-# NEXUS OS — Beyond Performance
+# TONCEW OS — Beyond Performance
 Distribución de escritorio y gaming basada en Fedora KDE 45. Versión 0.2.2 en desarrollo.
 
-NEXUS OS integra español de México, Helium como navegador, personalización KDE, centro de controladores y firmware, actualizaciones del sistema y recuperación mediante Snapper cuando Btrfs/Snapper están configurados. Las operaciones administrativas requieren confirmación y autenticación. La ISO solo se considera lista cuando compila y supera pruebas de arranque y validación en hardware/VM.
+TONCEW OS integra español de México, Helium como navegador, personalización KDE, centro de controladores y firmware, actualizaciones del sistema y recuperación mediante Snapper cuando Btrfs/Snapper están configurados. Las operaciones administrativas requieren confirmación y autenticación. La ISO solo se considera lista cuando compila y supera pruebas de arranque y validación en hardware/VM.
 
 - Construir en GitHub: [GITHUB](documentation/GITHUB.md)
 - Construir: [BUILD](documentation/BUILD.md)
