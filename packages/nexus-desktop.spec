@@ -5,7 +5,7 @@ Summary:    Escritorio y herramientas de TONCEW OS
 License:    GPL-3.0-or-later
 Source0:    %{name}-%{version}.tar.gz
 BuildArch:  noarch
-Requires:   bash, python3, plasma-workspace, plasma-systemsettings, kdialog, qdbus6, pciutils, usbutils, fwupd, dnf5, flatpak
+Requires:   bash, python3, plasma-workspace, plasma-systemsettings, kdialog, qt6-qttools, pciutils, usbutils, fwupd, dnf5, flatpak
 Requires:   gamemode, mangohud, gamescope, lutris, wine, vulkan-tools, steam
 Requires:   langpacks-es, glibc-langpack-es, kde-l10n-es
 Requires:   langpacks-en, glibc-langpack-en, helium-bin
