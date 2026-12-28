@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+permissions:
+  contents: read
+  actions: write
 jobs:
   iso:
     runs-on: ubuntu-latest
@@ -25,12 +28,41 @@ jobs:
             -e MIN_GB=15 fedora:45 bash -c '
               dnf -y install make python3 findutils && make test && bash scripts/build-iso.sh' 2>&1 | tee build.log
 
-      - name: Registro de construcción
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: registro
-          path: build.log
+      - name: Verificar ISO y SHA-256
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(release/NEXUS-OS-*.iso)
+          [[ ${#files[@]} -eq 1 ]] || { echo "Se esperaba exactamente una ISO; encontradas: ${#files[@]}"; exit 1; }
+          [[ -s "${files[0]}" ]] || { echo "La ISO está vacía"; exit 1; }
+          (cd release && sha256sum --check SHA256SUMS)
+          file "${files[0]}"
+          ls -lh "${files[0]}"
+
+      - name: Prueba de arranque (BIOS y UEFI) con capturas
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 ovmf
+          iso=$(find release -maxdepth 1 -name 'NEXUS-OS-*.iso' -type f -print -quit)
+          accel=tcg; [ -e /dev/kvm ] && accel=kvm
+          echo "ISO: $iso"; echo "Acelerador: $accel"
+          for fw in bios uefi; do
+            extra=()
+            if [ "$fw" = uefi ]; then
+              if [ -f /usr/share/OVMF/OVMF_CODE.fd ]; then
+                extra=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd)
+              elif [ -f /usr/share/ovmf/OVMF.fd ]; then
+                extra=(-bios /usr/share/ovmf/OVMF.fd)
+              else
+                echo "No se encontró firmware OVMF"; exit 1
+              fi
+            fi
+            (sleep 90; echo "screendump $fw-boot.png"; sleep 180; echo quit) |
+              sudo qemu-system-x86_64 -accel "$accel" -m 4G -smp 2 -vga std -display none \
+                -no-reboot -cdrom "$iso" -boot d "${extra[@]}" -monitor stdio
+            test -s "$fw-boot.png"
+          done
 
       - name: ISO y suma SHA-256
         uses: actions/upload-artifact@v6
@@ -42,20 +74,13 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-      - name: Prueba de arranque (BIOS y UEFI) con capturas
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 ovmf
-          iso=$(ls release/*.iso)
-          accel=tcg; [ -e /dev/kvm ] && accel=kvm
-          ls -l "$iso"; cat release/SHA256SUMS; echo "acelerador: $accel"
-          for fw in bios uefi; do
-            extra=""; [ $fw = uefi ] && extra="-bios /usr/share/ovmf/OVMF.fd"
-            (sleep 60; echo "screendump $fw-menu.png -f png"
-             sleep 360; echo "screendump $fw-final.png -f png"; sleep 5; echo quit) |
-              sudo qemu-system-x86_64 -accel $accel -m 6G -smp 2 -vga std -display none \
-                -cdrom "$iso" -boot d $extra -monitor stdio
-          done
+      - name: Registro de construcción
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: registro
+          path: build.log
+          if-no-files-found: warn
 
       - name: Capturas
         if: always()
@@ -63,3 +88,4 @@ jobs:
         with:
           name: capturas-de-arranque
           path: "*.png"
+          if-no-files-found: warn
