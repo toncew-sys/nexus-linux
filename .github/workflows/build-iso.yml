@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/toncew-next-generation
+      - feature/nodo-os-iso6
 
 concurrency:
   group: toncew-iso-${{ github.ref }}
