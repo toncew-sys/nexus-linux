@@ -1,9 +1,9 @@
 #!/bin/bash
-# Construye la ISO Live de TONCEW OS. Ejecutar como root en Fedora 45 x86_64.
+# Construye la ISO Live de NODO OS. Ejecutar como root en Fedora 45 x86_64.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-OUT=${OUT:-/var/tmp/nexus-build}
-TONCEW_VERSION=0.3.0
+OUT=${OUT:-/var/tmp/nodo-build}
+NODO_VERSION=0.1.0
 MIN_GB=${MIN_GB:-40}
 FEDORA_VERSION=45
 die(){ echo "ERROR: $*" >&2; exit 1; }
@@ -22,10 +22,10 @@ rm -rf "$OUT/rpm" "$OUT/repo" "$OUT/image"*
 mkdir -p "$OUT"/rpm/SOURCES "$OUT/repo"
 
 # 1. Paquete TONCEW y repositorios RPM Fusion (Steam requiere RPM Fusion Nonfree).
-tar -C "$ROOT" --transform "s,^.,nexus-desktop-$TONCEW_VERSION," --exclude=./release --exclude=./build.log --exclude=./.github \
+tar -C "$ROOT" --transform "s,^.,nodo-desktop-$NODO_VERSION," --exclude=./release --exclude=./build.log --exclude=./.github \
     -czf "$OUT/rpm/SOURCES/nexus-desktop-$TONCEW_VERSION.tar.gz" .
-rpmbuild --define "_topdir $OUT/rpm" -bb "$ROOT/packages/nexus-desktop.spec"
-cp "$OUT"/rpm/RPMS/x86_64/nexus-desktop-*.rpm "$OUT/repo/" 2>/dev/null || cp "$OUT"/rpm/RPMS/noarch/nexus-desktop-*.rpm "$OUT/repo/"
+rpmbuild --define "_topdir $OUT/rpm" -bb "$ROOT/packages/nodo-desktop.spec"
+cp "$OUT"/rpm/RPMS/x86_64/nodo-desktop-*.rpm "$OUT/repo/" 2>/dev/null || cp "$OUT"/rpm/RPMS/noarch/nexus-desktop-*.rpm "$OUT/repo/"
 curl -fL "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$FEDORA_VERSION.noarch.rpm" \
     -o "$OUT/repo/rpmfusion-free-release.rpm"
 curl -fL "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$FEDORA_VERSION.noarch.rpm" \
@@ -54,7 +54,7 @@ RPMFUSION_NONFREE="https://download1.rpmfusion.org/nonfree/fedora/releases/$FEDO
 iso=$(find "$OUT"/image* -name '*.iso' -print -quit)
 [[ -n $iso ]] || die "KIWI no produjo ninguna ISO."
 mkdir -p "$ROOT/release"
-name=TONCEW-OS-$TONCEW_VERSION-x86_64.iso
+name=NODO-OS-$NODO_VERSION-x86_64.iso
 cp "$iso" "$ROOT/release/$name"
 (cd "$ROOT/release" && sha256sum "$name" > SHA256SUMS && chmod 644 "$name" SHA256SUMS)
 echo "Lista: $ROOT/release/$name"
