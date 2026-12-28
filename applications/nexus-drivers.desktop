@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=NEXUS Driver Center
+Name[es]=Centro de controladores de NEXUS
+Comment=Detecta hardware y busca actualizaciones de controladores y firmware
+Comment[es]=Detecta hardware y busca actualizaciones de controladores y firmware
+Exec=nexus-drivers
+Icon= драйвер
+Terminal=false
+Categories=Settings;System;
+Keywords=drivers;controladores;firmware;hardware;NEXUS;
