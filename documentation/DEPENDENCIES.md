@@ -1,5 +1,5 @@
 # Dependencias
-El ZIP contiene el código y la receta de NEXUS. **No** contiene Fedora: lo demás se descarga al construir.
+El ZIP contiene el código y la receta de TONCEW. **No** contiene Fedora: lo demás se descarga al construir.
 
 | Qué | De dónde | Quién lo instala |
 |---|---|---|
@@ -8,7 +8,7 @@ El ZIP contiene el código y la receta de NEXUS. **No** contiene Fedora: lo dem�
 | Descripciones de imagen (rama `f45`) | forge.fedoraproject.org | `build-iso.sh` (git clone) |
 | Paquetes del sistema, KDE y gaming | Repositorios de Fedora | KIWI |
 | Helium | COPR del proyecto | KIWI |
-| Controladores y firmware | Fedora DNF y LVFS mediante fwupd | NEXUS Driver Center, con confirmación |
+| Controladores y firmware | Fedora DNF y LVFS mediante fwupd | TONCEW Driver Center, con confirmación |
 | lspci / lsusb / fwupd / DNF5 | Fedora | Paquete nexus-desktop |
 | python3 (para `make test`) | Incluido en Fedora KDE | - |
 | Steam, Heroic | RPM Fusion y Flathub | `nexus-setup-gaming`, ya instalado el sistema |
