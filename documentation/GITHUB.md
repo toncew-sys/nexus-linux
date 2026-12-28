@@ -1,10 +1,21 @@
-# Construir la ISO en GitHub (sin instalar Fedora)
-1. Crea una cuenta en github.com y un repositorio **público** (el código será visible; no subas datos personales).
-2. Descomprime el ZIP. En el repositorio: Add file > Upload files, y arrastra **el contenido** de `nexus-linux`.
-3. Comprueba que exista `.github/workflows/build-iso.yml`. Si no subió: Add file > Create new file, escribe esa ruta y pega su contenido.
-4. Actions > "Construir ISO de TONCEW OS" > Run workflow.
-5. Al terminar, descarga de la sección Artifacts: `TONCEW-OS-ISO`, `registro` y `capturas-de-arranque`.
-6. `TONCEW-OS-ISO` llega como ZIP: descomprímelo y compara `Get-FileHash archivo.iso` con `SHA256SUMS`.
+# Construir TONCEW OS en GitHub Actions
 
-Las capturas muestran qué apareció en pantalla; hay que mirarlas. No prueban la instalación en disco.
-El flujo aún no se ha ejecutado. El riesgo más claro es el espacio en disco del runner.
+El repositorio ya incluye el flujo .github/workflows/build-iso.yml; no es necesario volver a crear el repositorio ni subir manualmente los archivos.
+
+1. Abre la pestaña Actions del repositorio.
+2. Selecciona Construir ISO de TONCEW OS.
+3. Usa Run workflow para iniciar una compilación manual. Los cambios nuevos en main también disparan el flujo.
+4. Abre la ejecución más reciente y espera a que el trabajo iso termine.
+5. Solo si la ejecución termina en Success, descarga TONCEW-OS-ISO, registro y capturas-de-arranque desde Artifacts.
+6. Descomprime TONCEW-OS-ISO y compara el SHA-256 de la ISO con SHA256SUMS antes de probarla.
+
+## Qué valida el flujo
+- Pruebas unitarias y sintaxis Bash.
+- Construcción de la ISO con Fedora 45 y KIWI.
+- Existencia y tamaño no nulo de una única ISO, y verificación SHA-256.
+- Intento de arranque BIOS y UEFI en QEMU.
+- Publicación de ISO, log y capturas como artefactos.
+
+Las capturas QEMU deben revisarse manualmente. El arranque automatizado no prueba por sí solo la instalación en disco, el primer arranque ni la compatibilidad con todo el hardware.
+
+Si una ejecución aparece como Cancelled, fue cancelada (por ejemplo, porque llegó un commit más reciente); no equivale a un error de compilación. Failure indica que falló algún paso. Success indica que todos los pasos obligatorios terminaron correctamente.
