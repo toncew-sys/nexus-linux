@@ -1,7 +1,7 @@
 Name:       nexus-desktop
 Version:    0.2.2
 Release:    4%{?dist}
-Summary:    Escritorio y herramientas de NEXUS OS
+Summary:    Escritorio y herramientas de TONCEW OS
 License:    GPL-3.0-or-later
 Source0:    %{name}-%{version}.tar.gz
 BuildArch:  noarch
@@ -11,7 +11,7 @@ Requires:   gamemode, mangohud, gamescope, lutris, wine, vulkan-tools
 Requires:   langpacks-es, glibc-langpack-es, kde-l10n-es, helium-bin
 
 %description
-Escritorio NEXUS OS en español, navegador Helium, personalización KDE, controladores, actualizaciones, recuperación y herramientas gaming.
+Escritorio TONCEW OS en español, navegador Helium, personalización KDE, controladores, actualizaciones, recuperación y herramientas gaming.
 
 %prep
 %autosetup
