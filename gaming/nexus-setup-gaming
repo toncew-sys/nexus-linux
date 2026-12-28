@@ -1,17 +1,17 @@
 #!/bin/bash
-# Instala Steam (RPM Fusion) y Heroic (Flathub). Pide confirmación antes de tocar nada.
+# Steam viene instalado en TONCEW OS. Este asistente añade Heroic opcionalmente.
 set -euo pipefail
-echo "Se añadirán los repositorios de terceros RPM Fusion (free y nonfree) y Flathub,"
-echo "y se instalarán Steam y Heroic. Contienen software no libre."
-read -rp "¿Continuar? [s/N] " r
+echo "Steam ya forma parte de TONCEW OS."
+echo "Este asistente puede instalar Heroic Games Launcher desde Flathub."
+read -rp "¿Instalar Heroic para el usuario actual? [s/N] " r
 [[ $r == [sS] ]] || exit 0
-v=$(rpm -E %fedora)
-sudo dnf install "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$v.noarch.rpm" \
-                 "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$v.noarch.rpm"
-sudo dnf install steam
+if ! command -v flatpak >/dev/null 2>&1; then
+  echo "Flatpak no está instalado. No se realizaron cambios." >&2
+  exit 1
+fi
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user flathub com.heroicgameslauncher.hgl
-if lspci | grep -Eiq '(vga|3d).*nvidia'; then
-  echo "GPU NVIDIA detectada. Controlador propietario (opcional):  sudo dnf install akmod-nvidia"
-  echo "Con Secure Boot hay que firmar el módulo; consulta antes la guía de RPM Fusion."
+flatpak install --user --noninteractive flathub com.heroicgameslauncher.hgl
+if command -v lspci >/dev/null 2>&1 && lspci | grep -Eiq '(vga|3d).*nvidia'; then
+  echo "GPU NVIDIA detectada. El controlador propietario es opcional y depende de Secure Boot:"
+  echo "consulta la guía de RPM Fusion antes de instalar akmod-nvidia."
 fi
