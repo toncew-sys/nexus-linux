@@ -24,6 +24,6 @@ install:
 
 test:
 	PYTHONPATH=applications python3 -m unittest discover -s tests -v
-	for script in applications/nexus.sh applications/nexus-personalizacion applications/nexus-drivers applications/nexus-updates applications/nexus-recovery gaming/nexus-setup-gaming scripts/build-iso.sh; do bash -n "$script"; done
+	for script in applications/nexus.sh applications/nexus-personalizacion applications/nexus-drivers applications/nexus-updates applications/nexus-recovery gaming/nexus-setup-gaming scripts/build-iso.sh; do bash -n "$$script"; done
 
 .PHONY: install test
