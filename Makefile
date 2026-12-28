@@ -2,11 +2,13 @@ DESTDIR ?=
 S = $(DESTDIR)/usr/share
 
 install:
+	cargo build --release --locked --offline
 	install -d $(S)/nexus-os/nexus $(S)/nexus-os/wallpapers $(S)/color-schemes $(S)/plasma/look-and-feel $(S)/applications
 	install -m644 applications/nexus/*.py $(S)/nexus-os/nexus/
 	install -m644 wallpapers/nexus.svg $(S)/nexus-os/wallpapers/
 	install -m644 desktop/color-schemes/*.colors $(S)/color-schemes/
 	cp -r desktop/look-and-feel/org.nexus.desktop $(S)/plasma/look-and-feel/
+	install -Dm755 target/release/toncewctl $(DESTDIR)/usr/bin/toncewctl
 	install -Dm755 applications/nexus.sh $(DESTDIR)/usr/bin/nexus
 	install -Dm755 applications/nexus-personalizacion $(DESTDIR)/usr/bin/nexus-personalizacion
 	install -Dm644 applications/nexus-personalizacion.desktop $(S)/applications/nexus-personalizacion.desktop
@@ -26,6 +28,7 @@ install:
 	install -Dm644 desktop/config/mimeapps.list $(DESTDIR)/etc/xdg/mimeapps.list
 
 test:
+	cargo test --locked --offline
 	PYTHONPATH=applications python3 -m unittest discover -s tests -v
 	for script in applications/nexus.sh applications/nexus-personalizacion applications/nexus-drivers applications/nexus-updates applications/nexus-recovery applications/toncew-first-login gaming/nexus-setup-gaming scripts/build-iso.sh; do bash -n "$$script"; done
 

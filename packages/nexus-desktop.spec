@@ -1,32 +1,41 @@
 Name:       nexus-desktop
-Version:    0.2.4
+Version:    0.3.0
 Release:    1%{?dist}
 Summary:    Escritorio y herramientas de TONCEW OS
 License:    GPL-3.0-or-later
 Source0:    %{name}-%{version}.tar.gz
-BuildArch:  noarch
+BuildRequires: cargo
+BuildRequires: make
 Requires:   bash, python3, plasma-workspace, plasma-systemsettings, kdialog, qt6-qttools, pciutils, usbutils, fwupd, dnf5, flatpak
 Requires:   gamemode, mangohud, gamescope, lutris, wine, vulkan-tools, steam
 Requires:   langpacks-es, glibc-langpack-es, kde-l10n-es
 Requires:   langpacks-en, glibc-langpack-en, helium-bin
 
 %description
-Escritorio TONCEW OS en español latinoamericano, Steam, navegador Helium, personalización KDE, controladores, actualizaciones, recuperación y herramientas gaming.
+Herramientas de TONCEW OS con base Rust, integración KDE, español latinoamericano, Steam y utilidades de escritorio.
 
 %prep
 %autosetup
 
+%build
+cargo build --release --locked --offline
+
 %install
 %make_install
+install -Dm755 target/release/toncewctl %{buildroot}%{_bindir}/toncewctl
 install -d %{buildroot}/usr/lib/systemd/user/graphical-session.target.wants
 ln -s ../nexus-boost.service %{buildroot}/usr/lib/systemd/user/graphical-session.target.wants/
 
+%check
+cargo test --release --locked --offline
+
 %posttrans
-if [ ! -e /etc/locale.conf ] || grep -Eq '^LANG=(C|C\\.UTF-8|en_US\\.UTF-8)$' /etc/locale.conf; then
+if [ ! -e /etc/locale.conf ] || grep -Eq '^LANG=(C|C\.UTF-8|en_US\.UTF-8)$' /etc/locale.conf; then
     printf 'LANG=es_MX.UTF-8\nLANGUAGE=es_MX:es\n' > /etc/locale.conf
 fi
 
 %files
+%{_bindir}/toncewctl
 %{_bindir}/nexus
 %{_bindir}/nexus-personalizacion
 %{_bindir}/nexus-drivers
