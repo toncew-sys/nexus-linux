@@ -47,3 +47,22 @@ Preparar la siguiente versión instalable como **NODO OS**, conservando Fedora 4
 
 ## Regla de cierre
 No marcar ISO #6 como lista para computadora principal hasta que compile, pase pruebas automatizadas de instalación y primer arranque, y se hayan revisado los resultados. Las pruebas físicas se reportarán por hardware probado; no se inferirá compatibilidad universal.
+
+
+## Trabajo iniciado en la rama ISO #6
+
+Primer bloque de migración aplicado:
+- El constructor genera el paquete RPM `nodo-desktop` versión `0.1.0`.
+- El archivo de salida cambia a `NODO-OS-0.1.0-x86_64.iso`.
+- El flujo de GitHub Actions valida y publica el artefacto como `NODO-OS-ISO`.
+- El tema KDE muestra `NODO Dark` y `Escritorio de NODO OS`.
+- README y variables de entorno comienzan a usar la identidad NODO.
+- La compilación de ISO se activa en esta rama y conserva Fedora 45 + KDE.
+
+Pendiente de migración y validación:
+- Sustituir identificadores y rutas heredadas `nexus`/TONCEW en aplicaciones, servicios, paquetes y configuración.
+- Integrar branding visible del instalador y pantalla de arranque.
+- Verificar que el RPM instala todos los archivos declarados y que no quedan referencias rotas.
+- Completar pruebas de instalación en disco virtual, primer arranque y hardware.
+
+No considerar este bloque como una ISO terminada: es el arranque de la migración de identidad.
