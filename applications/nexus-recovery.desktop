@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=NEXUS Recovery
-Name[es]=Recuperación de NEXUS
+Name=TONCEW Recovery
+Name[es]=Recuperación de TONCEW
 Comment=Administra instantáneas Snapper cuando están configuradas
 Comment[es]=Administra instantáneas Snapper cuando están configuradas
 Exec=nexus-recovery
