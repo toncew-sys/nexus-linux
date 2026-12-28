@@ -32,6 +32,11 @@ createrepo_c "$OUT/repo"
 [[ -d $OUT/descriptions ]] || git clone --depth 1 -b f45 \
     https://forge.fedoraproject.org/releng/kiwi-descriptions.git "$OUT/descriptions"
 git -C "$OUT/descriptions" rev-parse HEAD | tee "$OUT/descriptions.commit"
+# Fedora 45 kiwi-descriptions currently calls a KIWI option removed from kiwi-ng.
+# Strip it from the upstream helper when present; it only controls terminal colors.
+if grep -q -- "--color-output" "$OUT/descriptions/kiwi-build"; then
+    sed -i "s/--color-output//g" "$OUT/descriptions/kiwi-build"
+fi
 
 # 3. ISO KDE Live + NEXUS (lo que va tras "--" debe ser un solo argumento)
 (cd "$OUT/descriptions" && ./kiwi-build --kiwi-file=Fedora.kiwi --image-type=iso \
