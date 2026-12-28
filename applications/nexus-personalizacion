@@ -7,7 +7,7 @@ command -v plasma-apply-colorscheme >/dev/null 2>&1 || { kdialog --error "No se 
 set_solid_wallpaper() {
     local color="$1"
     local qdbus
-    qdbus=$(command -v qdbus6 || command -v qdbus || true)
+    qdbus=$(command -v qdbus-qt6 || command -v qdbus || true)
     [[ -n "$qdbus" ]] || { kdialog --error "No se encontró qdbus6 para aplicar un fondo sólido."; return 1; }
     "$qdbus" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
         "var ds = desktops(); for (var i = 0; i < ds.length; ++i) { ds[i].wallpaperPlugin = 'org.kde.color'; ds[i].currentConfigGroup = ['Wallpaper', 'org.kde.color', 'General']; ds[i].writeConfig('Color', '$color'); }"
