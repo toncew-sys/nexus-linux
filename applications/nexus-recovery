@@ -1,34 +1,14 @@
 #!/usr/bin/bash
 set -euo pipefail
 if ! command -v kdialog >/dev/null 2>&1; then echo "Falta kdialog." >&2; exit 1; fi
-if ! command -v snapper >/dev/null 2>&1; then
-  kdialog --title "NEXUS Recovery" --sorry "Snapper no está instalado. La recuperación por instantáneas requiere Btrfs y una configuración de Snapper. No se ha modificado el disco."
-  exit 0
-fi
+if ! command -v snapper >/dev/null 2>&1; then kdialog --title "TONCEW Recovery" --sorry "Snapper no está instalado. La recuperación por instantáneas requiere Btrfs y una configuración de Snapper. No se ha modificado el disco."; exit 0; fi
 configs=$(snapper list-configs 2>&1 || true)
-if [[ -z "$configs" || "$configs" == *"No config"* ]]; then
-  kdialog --title "NEXUS Recovery" --sorry "No hay configuraciones de Snapper. Esta instalación no tiene instantáneas configuradas; no se puede crear un punto de restauración automáticamente."
-  exit 0
-fi
+if [[ -z "$configs" || "$configs" == *"No config"* ]]; then kdialog --title "TONCEW Recovery" --sorry "No hay configuraciones de Snapper. Esta instalación no tiene instantáneas configuradas; no se puede crear un punto de restauración automáticamente."; exit 0; fi
 while true; do
-  action=$(kdialog --title "NEXUS Recovery" --menu "Herramientas de recuperación (requieren Btrfs/Snapper configurado):" list "Ver instantáneas disponibles" create "Crear punto de restauración" exit "Cerrar") || exit 0
-  case "$action" in
-    list)
-      snapper list-configs > /tmp/nexus-snapper-configs.txt 2>&1 || true
-      kdialog --title "Configuraciones de recuperación" --textbox /tmp/nexus-snapper-configs.txt 700 420
-      ;;
-    create)
-      config=$(kdialog --inputbox "Escribe el nombre exacto de la configuración Snapper (por ejemplo root):" "root") || continue
-      [[ -n "$config" ]] || continue
-      if ! snapper -c "$config" list >/dev/null 2>&1; then
-        kdialog --error "La configuración '$config' no existe o no es accesible."
-        continue
-      fi
-      if kdialog --yesno "Se creará una instantánea Btrfs de '$config'. Esto no sustituye una copia de seguridad externa. ¿Continuar?"; then
-        pkexec snapper -c "$config" create --description "Punto de restauración NEXUS OS"
-        kdialog --msgbox "Instantánea creada. La restauración debe realizarse desde Snapper o el procedimiento de recuperación documentado."
-      fi
-      ;;
-    exit|"") exit 0 ;;
-  esac
+ action=$(kdialog --title "TONCEW Recovery" --menu "Herramientas de recuperación (requieren Btrfs/Snapper configurado):" list "Ver instantáneas disponibles" create "Crear punto de restauración" exit "Cerrar") || exit 0
+ case "$action" in
+  list) snapper list-configs > /tmp/toncew-snapper-configs.txt 2>&1 || true; kdialog --title "Configuraciones de recuperación" --textbox /tmp/toncew-snapper-configs.txt 700 420 ;;
+  create) config=$(kdialog --inputbox "Escribe el nombre exacto de la configuración Snapper (por ejemplo root):" "root") || continue; [[ -n "$config" ]] || continue; if ! snapper -c "$config" list >/dev/null 2>&1; then kdialog --error "La configuración '$config' no existe o no es accesible."; continue; fi; if kdialog --yesno "Se creará una instantánea Btrfs de '$config'. Esto no sustituye una copia de seguridad externa. ¿Continuar?"; then pkexec snapper -c "$config" create --description "Punto de restauración TONCEW OS"; kdialog --msgbox "Instantánea creada. La restauración debe realizarse desde Snapper o el procedimiento de recuperación documentado."; fi ;;
+  exit|"") exit 0 ;;
+ esac
 done
