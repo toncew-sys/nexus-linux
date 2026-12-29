@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Personalización de TONCEW
-Name[es]=Personalización de TONCEW
+Name=Personalización de NODO
+Name[es]=Personalización de NODO
 Comment=Temas, fondos y apariencia del escritorio
 Comment[es]=Temas, fondos y apariencia del escritorio
 Exec=nexus-personalizacion
 Icon=preferences-desktop-theme-global
 Terminal=false
 Categories=Settings;DesktopSettings;
-Keywords=TONCEW;tema;fondo;apariencia;personalización;
+Keywords=NODO;tema;fondo;apariencia;personalización;
