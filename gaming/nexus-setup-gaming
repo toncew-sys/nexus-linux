@@ -1,17 +1,21 @@
 #!/bin/bash
-# Steam viene instalado en TONCEW OS. Este asistente añade Heroic opcionalmente.
+# Steam/Proton forman parte del perfil de NODO OS. Los lanzadores adicionales son opcionales.
 set -euo pipefail
-echo "Steam ya forma parte de TONCEW OS."
-echo "Este asistente puede instalar Heroic Games Launcher desde Flathub."
-read -rp "¿Instalar Heroic para el usuario actual? [s/N] " r
-[[ $r == [sS] ]] || exit 0
+
+echo "Steam ya forma parte del perfil de NODO OS."
+echo "Este asistente puede instalar Heroic Games Launcher y ProtonUp-Qt para el usuario actual."
+read -rp "¿Instalar Heroic y ProtonUp-Qt desde Flathub? [s/N] " answer
+[[ "$answer" == [sS] ]] || exit 0
+
 if ! command -v flatpak >/dev/null 2>&1; then
-  echo "Flatpak no está instalado. No se realizaron cambios." >&2
-  exit 1
+    echo "Flatpak no está instalado. No se realizaron cambios." >&2
+    exit 1
 fi
+
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user --noninteractive flathub com.heroicgameslauncher.hgl
-if command -v lspci >/dev/null 2>&1 && lspci | grep -Eiq '(vga|3d).*nvidia'; then
-  echo "GPU NVIDIA detectada. El controlador propietario es opcional y depende de Secure Boot:"
-  echo "consulta la guía de RPM Fusion antes de instalar akmod-nvidia."
-fi
+flatpak install --user --noninteractive flathub \
+    com.heroicgameslauncher.hgl \
+    net.davidotek.pupgui2
+
+echo "Instalación opcional terminada."
+echo "Abre Heroic para configurar tus bibliotecas y ProtonUp-Qt para administrar versiones de Proton."
