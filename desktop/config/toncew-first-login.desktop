@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=NODO OS First Login Setup
+Comment=Configura el idioma y el escritorio inicial de NODO OS
+Exec=/usr/libexec/toncew-first-login
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1
+NoDisplay=true

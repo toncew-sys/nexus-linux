@@ -1,14 +1,17 @@
-name: Construir ISO de TONCEW OS
+name: Construir ISO de NODO OS
 on:
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
   push:
     branches:
       - main
+      - feature/toncew-next-generation
+      - feature/nodo-os-iso6
 
-# Evita que cada commit de una misma tanda consuma un runner distinto.
-# Solo debe seguir la construcción del commit más reciente.
 concurrency:
-  group: toncew-iso-${{ github.ref }}
+  group: nodo-iso-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -27,14 +30,24 @@ jobs:
           sudo docker image prune -af
           df -h / /mnt
 
+      - name: Comprobar espacio antes de construir
+        run: |
+          set -euo pipefail
+          available=$(df --output=avail -BG /mnt | tail -1 | tr -dc '0-9')
+          echo "Espacio libre en /mnt: ${available} GB"
+          if (( available < 40 )); then
+            echo "El runner no dispone de los 40 GB requeridos para la construcción." >&2
+            exit 1
+          fi
+
       - name: Construir en un contenedor Fedora 45
         run: |
           set -euo pipefail
           sudo mkdir -p /mnt/nexus
           docker run --rm --privileged -v /dev:/dev -v "$PWD:/src" -v /mnt/nexus:/var/tmp -w /src \
-            -e MIN_GB=15 fedora:45 bash -c '
+            fedora:45 bash -c '
               set -euo pipefail
-              dnf -y install make python3 findutils
+              dnf -y install make python3 findutils cargo
               make test
               bash scripts/build-iso.sh
             ' 2>&1 | tee build.log
@@ -43,44 +56,63 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(release/TONCEW-OS-*.iso)
+          files=(release/NODO-OS-*.iso)
           [[ ${#files[@]} -eq 1 ]] || { echo "Se esperaba exactamente una ISO; encontradas: ${#files[@]}"; exit 1; }
           [[ -s "${files[0]}" ]] || { echo "La ISO está vacía"; exit 1; }
           (cd release && sha256sum --check SHA256SUMS)
           file "${files[0]}"
           ls -lh "${files[0]}"
 
-      - name: Prueba de arranque (BIOS y UEFI) con capturas
+      - name: Prueba de escritorio Live (BIOS y UEFI)
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 ovmf
-          iso=$(find release -maxdepth 1 -name 'TONCEW-OS-*.iso' -type f -print -quit)
+          sudo apt-get install -y qemu-system-x86 ovmf python3-pil
+          iso=$(find release -maxdepth 1 -name 'NODO-OS-*.iso' -type f -print -quit)
           accel=tcg; [ -e /dev/kvm ] && accel=kvm
           echo "ISO: $iso"; echo "Acelerador: $accel"
           for fw in bios uefi; do
             extra=()
             if [ "$fw" = uefi ]; then
-              if [ -f /usr/share/OVMF/OVMF_CODE.fd ]; then
-                extra=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd)
-              elif [ -f /usr/share/ovmf/OVMF.fd ]; then
-                extra=(-bios /usr/share/ovmf/OVMF.fd)
+              if [ -f /usr/share/OVMF/OVMF_CODE_4M.fd ] && [ -f /usr/share/OVMF/OVMF_VARS_4M.fd ]; then
+                code=/usr/share/OVMF/OVMF_CODE_4M.fd
+                vars=/usr/share/OVMF/OVMF_VARS_4M.fd
+              elif [ -f /usr/share/OVMF/OVMF_CODE.fd ] && [ -f /usr/share/OVMF/OVMF_VARS.fd ]; then
+                code=/usr/share/OVMF/OVMF_CODE.fd
+                vars=/usr/share/OVMF/OVMF_VARS.fd
+              elif [ -f /usr/share/ovmf/OVMF_CODE.fd ] && [ -f /usr/share/ovmf/OVMF_VARS.fd ]; then
+                code=/usr/share/ovmf/OVMF_CODE.fd
+                vars=/usr/share/ovmf/OVMF_VARS.fd
               else
-                echo "No se encontró firmware OVMF"; exit 1
+                echo "No se encontró un par OVMF CODE/VARS compatible"; find /usr/share -iname '*OVMF*' -o -iname '*ovmf*'; exit 1
               fi
+              echo "Firmware UEFI: $code + $vars"
+              cp "$vars" "$RUNNER_TEMP/OVMF_VARS.fd"
+              extra=(-drive if=pflash,format=raw,readonly=on,file="$code" -drive if=pflash,format=raw,file="$RUNNER_TEMP/OVMF_VARS.fd")
             fi
-            (sleep 90; echo "screendump $fw-boot.png"; sleep 180; echo quit) |
+            (sleep 240; echo "info status"; echo "screendump $fw-boot.png"; sleep 10; echo quit) |
               sudo qemu-system-x86_64 -accel "$accel" -m 4G -smp 2 -vga std -display none \
-                -no-reboot -cdrom "$iso" -boot d "${extra[@]}" -monitor stdio
+                -no-reboot -cdrom "$iso" -boot d "${extra[@]}" -monitor stdio 2>&1 | tee "$fw-qemu.log"
             test -s "$fw-boot.png"
+            python3 - "$fw-boot.png" "$fw" <<'PY'
+          from PIL import Image
+          import sys
+          image = Image.open(sys.argv[1]).convert("RGB")
+          pixels = list(image.resize((320, 200)).getdata())
+          visible = sum(1 for r, g, b in pixels if max(r, g, b) > 35)
+          colors = len(set(pixels))
+          print(f"{sys.argv[2]} screenshot: {visible} visible pixels, {colors} colors")
+          if visible < 5000 or colors < 40:
+              raise SystemExit(f"{sys.argv[2]} did not reach a graphical desktop")
+          PY
           done
 
       - name: ISO y suma SHA-256
         uses: actions/upload-artifact@v6
         with:
-          name: TONCEW-OS-ISO
+          name: NODO-OS-ISO
           path: |
-            release/TONCEW-OS-*.iso
+            release/NODO-OS-*.iso
             release/SHA256SUMS
           compression-level: 0
           if-no-files-found: error

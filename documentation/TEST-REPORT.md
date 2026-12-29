@@ -1,29 +1,43 @@
-# Informe de validación de TONCEW OS 0.2.2
+# NODO OS ISO #6 — informe de validación
 
-## Estado comprobable
-- La suite del proyecto contiene 8 pruebas unitarias para métricas y Game Boost con hardware simulado.
-- make test ejecuta esas pruebas y comprueba la sintaxis Bash de los scripts incluidos en el Makefile.
-- GitHub Actions está configurado para construir la ISO, verificar su SHA-256, intentar arrancar en BIOS y UEFI con QEMU y publicar artefactos.
-- La ejecución debe considerarse exitosa únicamente cuando GitHub muestre completed / success y el artefacto ISO esté disponible.
+Fecha de revisión del código: 2026-12-28  
+Rama: `feature/nodo-os-iso6`
 
-## Pendiente de validación real
-- Compilación completa de la ISO en Fedora 45.
-- Arranque BIOS y UEFI y revisión de las capturas QEMU.
-- Escritorio Live, red, audio, gráficos, suspensión y funcionamiento de las aplicaciones TONCEW.
-- Instalación en disco virtual y primer arranque tras retirar el medio Live.
-- Pruebas en equipos físicos con GPU Intel, AMD y NVIDIA.
+## Qué existe en el código revisado
 
-## Funciones incluidas en el código (no equivalen a validación)
-- Escritorio KDE con panel inferior centrado, tema oscuro/claro y fondo TONCEW.
-- Herramientas de métricas y Game Boost.
-- Centro de personalización, controladores/firmware, actualizaciones y recuperación Snapper opcional.
-- Helium como navegador previsto mediante el repositorio COPR configurado para Fedora 45.
-- Steam y Heroic no se instalan por defecto; el script nexus-setup-gaming prepara herramientas de juego bajo demanda.
+- Base Fedora 45 + KDE Plasma.
+- Configuración inicial de idioma `es_MX.UTF-8`.
+- Temas claro/oscuro, personalización de colores sólidos y selección manual de imagen.
+- Herramientas de personalización, controladores/firmware, actualizaciones y recuperación.
+- Utilidades de métricas/Game Boost y un asistente de instalación de Heroic bajo demanda.
+- Paquete RPM `nodo-desktop` y nombre de ISO NODO OS.
 
-## Funciones aún pendientes
-- Performance Center gráfico completo y Game Center propio.
-- Menú de inicio propio (actualmente se usa Kickoff de KDE).
-- Instalador visual propio: actualmente se reutiliza el instalador que proporcione la imagen Fedora.
-- Validación de compatibilidad y rendimiento en hardware real. No se afirma ninguna mejora sin benchmarks reproducibles.
+La presencia de un script o dependencia no demuestra que la función esté completa, integrada correctamente o validada en una instalación real.
 
-**Importante:** el código y las pruebas unitarias no demuestran por sí solos que exista una ISO instalable. La publicación se considerará lista solo después de completar las pruebas anteriores.
+## Inconsistencias detectadas en esta revisión
+
+- Los nombres visibles y rutas internas todavía mezclan NODO, NEXUS y TONCEW.
+- El documento de modos describe cinco perfiles, pero no se encontró un selector funcional que los aplique.
+- El instalador visual propio no está implementado; se reutiliza el instalador incluido en la imagen Fedora.
+- Steam está declarado como dependencia RPM y también se añade explícitamente al perfil de construcción; Heroic es opcional. ProtonUp-Qt no estaba integrado en el asistente.
+- El fondo Lain aprobado por el usuario no está integrado: el paquete instala todavía `wallpapers/nexus.svg`.
+- Game Center, Performance Center gráfico, Control Center y Software Center completos no están demostrados por el código revisado.
+
+## Validación automatizada
+
+La ejecución previa de GitHub Actions #73 informó éxito para pruebas unitarias, construcción de ISO, SHA-256 y arranque gráfico QEMU BIOS/UEFI. Esa ejecución corresponde a un commit anterior y no valida los cambios posteriores de esta rama.
+
+Antes de publicar una ISO nueva deben ejecutarse de nuevo:
+- `make test` y validación de sintaxis de todos los scripts.
+- Construcción limpia de RPM e ISO.
+- Verificación de SHA-256.
+- Arranque Live BIOS y UEFI.
+- Instalación completa en disco virtual y primer arranque después de retirar el medio Live.
+
+## Validación física pendiente
+
+No se declara compatibilidad física probada. Faltan pruebas documentadas en equipos Intel/AMD/NVIDIA y pruebas de Wi-Fi, Ethernet, audio, Bluetooth, suspensión, periféricos, controladores y recuperación.
+
+## Regla de publicación
+
+No anunciar NODO OS como lista para uso principal hasta que se completen las pruebas de instalación y arranque persistente. Las pruebas de QEMU no equivalen a pruebas en hardware físico.

@@ -4,12 +4,24 @@ set -euo pipefail
 command -v kdialog >/dev/null 2>&1 || { printf '%s\n' "Falta kdialog (instala el paquete kdialog)." >&2; exit 1; }
 command -v plasma-apply-colorscheme >/dev/null 2>&1 || { kdialog --error "No se encontró plasma-apply-colorscheme. Comprueba la instalación de KDE Plasma."; exit 1; }
 
+set_solid_wallpaper() {
+    local color="$1"
+    local qdbus
+    qdbus=$(command -v qdbus-qt6 || command -v qdbus || true)
+    [[ -n "$qdbus" ]] || { kdialog --error "No se encontró qdbus6 para aplicar un fondo sólido."; return 1; }
+    "$qdbus" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+        "var ds = desktops(); for (var i = 0; i < ds.length; ++i) { ds[i].wallpaperPlugin = 'org.kde.color'; ds[i].currentConfigGroup = ['Wallpaper', 'org.kde.color', 'General']; ds[i].writeConfig('Color', '$color'); }"
+}
+
 while true; do
-    choice=$(kdialog --title "TONCEW OS · Personalización" --menu "Personaliza la apariencia de tu escritorio:" \
-        dark "Tema oscuro TONCEW" \
-        light "Tema claro TONCEW" \
-        wallpaper "Elegir fondo de pantalla" \
-        settings "Más opciones de apariencia" \
+    choice=$(kdialog --title "NODO OS · Personalización" --menu "Personaliza la apariencia de tu escritorio:" \
+        dark "Tema oscuro NODO" \
+        light "Tema claro NODO" \
+        wallpaper "Elegir una imagen como fondo" \
+        solid-dark "Fondo sólido · Negro grafito" \
+        solid-black "Fondo sólido · Negro" \
+        solid-blue "Fondo sólido · Azul noche" \
+        solid-gray "Fondo sólido · Gris" \
         done "Cerrar") || exit 0
 
     case "$choice" in
@@ -24,13 +36,10 @@ while true; do
                 kdialog --error "No se encontró la herramienta de fondos de KDE Plasma."
             fi
             ;;
-        settings)
-            if command -v systemsettings >/dev/null 2>&1; then
-                systemsettings kcm_lookandfeel >/dev/null 2>&1 &
-            else
-                kdialog --error "No se encontró Configuración del sistema de KDE."
-            fi
-            ;;
+        solid-dark) set_solid_wallpaper "#17191F" && kdialog --passivepopup "Fondo grafito aplicado." 3 ;;
+        solid-black) set_solid_wallpaper "#08090D" && kdialog --passivepopup "Fondo negro aplicado." 3 ;;
+        solid-blue) set_solid_wallpaper "#12304B" && kdialog --passivepopup "Fondo azul noche aplicado." 3 ;;
+        solid-gray) set_solid_wallpaper "#252A32" && kdialog --passivepopup "Fondo gris aplicado." 3 ;;
         done|"") exit 0 ;;
     esac
 done

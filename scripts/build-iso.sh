@@ -1,10 +1,11 @@
 #!/bin/bash
-# Construye la ISO Live de TONCEW OS. Ejecutar como root en Fedora 45 x86_64 (mejor en una VM).
+# Construye la ISO Live de NODO OS. Ejecutar como root en Fedora 45 x86_64.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-OUT=${OUT:-/var/tmp/nexus-build}
-TONCEW_VERSION=0.2.2
+OUT=${OUT:-/var/tmp/nodo-build}
+NODO_VERSION=0.1.0
 MIN_GB=${MIN_GB:-40}
+FEDORA_VERSION=45
 die(){ echo "ERROR: $*" >&2; exit 1; }
 
 [[ $EUID -eq 0 ]] || die "ejecuta con sudo."
@@ -16,15 +17,19 @@ free=$(df --output=avail -BG "$OUT" | tail -1 | tr -dc 0-9)
 (( free >= MIN_GB )) || die "faltan discos: hay ${free} GB libres en $OUT y se piden ${MIN_GB}."
 
 dnf -y install kiwi kiwi-systemdeps distribution-gpg-keys \
-    createrepo_c rpm-build git make systemd-rpm-macros tar gzip findutils
+    createrepo_c rpm-build git make systemd-rpm-macros tar gzip findutils curl cargo
 rm -rf "$OUT/rpm" "$OUT/repo" "$OUT/image"*
 mkdir -p "$OUT"/rpm/SOURCES "$OUT/repo"
 
-# 1. Paquete TONCEW: localización española y Helium como navegador predeterminado.
-tar -C "$ROOT" --transform "s,^\.,nexus-desktop-$TONCEW_VERSION," --exclude=./release --exclude=./build.log --exclude=./.github \
-    -czf "$OUT/rpm/SOURCES/nexus-desktop-$TONCEW_VERSION.tar.gz" .
-rpmbuild --define "_topdir $OUT/rpm" -bb "$ROOT/packages/nexus-desktop.spec"
-cp "$OUT"/rpm/RPMS/noarch/nexus-desktop-*.rpm "$OUT/repo/"
+# 1. Paquete NODO OS y repositorios RPM Fusion (Steam requiere RPM Fusion Nonfree).
+tar -C "$ROOT" --transform "s,^.,nodo-desktop-$NODO_VERSION," --exclude=./release --exclude=./build.log --exclude=./.github \
+    -czf "$OUT/rpm/SOURCES/nodo-desktop-$NODO_VERSION.tar.gz" .
+rpmbuild --define "_topdir $OUT/rpm" -bb "$ROOT/packages/nodo-desktop.spec"
+cp "$OUT"/rpm/RPMS/x86_64/nodo-desktop-*.rpm "$OUT/repo/" 2>/dev/null || cp "$OUT"/rpm/RPMS/noarch/nodo-desktop-*.rpm "$OUT/repo/"
+curl -fL "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$FEDORA_VERSION.noarch.rpm" \
+    -o "$OUT/repo/rpmfusion-free-release.rpm"
+curl -fL "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$FEDORA_VERSION.noarch.rpm" \
+    -o "$OUT/repo/rpmfusion-nonfree-release.rpm"
 createrepo_c "$OUT/repo"
 
 # 2. Descripciones oficiales de Fedora.
@@ -32,8 +37,6 @@ createrepo_c "$OUT/repo"
     https://forge.fedoraproject.org/releng/kiwi-descriptions.git "$OUT/descriptions"
 git -C "$OUT/descriptions" rev-parse HEAD | tee "$OUT/descriptions.commit"
 
-# La versión de kiwi-ng instalada en Fedora 45 no reconoce --color-output.
-# Eliminarlo del lanzador oficial antes de ejecutarlo y fallar pronto si reaparece.
 if grep -q -- '--color-output' "$OUT/descriptions/kiwi-build"; then
     sed -i 's/--color-output//g' "$OUT/descriptions/kiwi-build"
 fi
@@ -41,17 +44,17 @@ if grep -q -- '--color-output' "$OUT/descriptions/kiwi-build"; then
     die "No se pudo retirar la opción incompatible --color-output de kiwi-build."
 fi
 
-# 3. Repositorio COPR publicado por el proyecto Helium para Fedora 45.
 HELIUM_REPO="https://download.copr.fedorainfracloud.org/results/imput/helium/fedora-45-x86_64/"
-# 4. ISO KDE Live + TONCEW. La lista de argumentos de KIWI se pasa como un solo argumento.
+RPMFUSION_FREE="https://download1.rpmfusion.org/free/fedora/releases/$FEDORA_VERSION/Everything/x86_64/os/"
+RPMFUSION_NONFREE="https://download1.rpmfusion.org/nonfree/fedora/releases/$FEDORA_VERSION/Everything/x86_64/os/"
 (cd "$OUT/descriptions" && ./kiwi-build --kiwi-file=Fedora.kiwi --image-type=iso \
     --image-profile=KDE-Desktop-Live --output-dir "$OUT/image" \
-    -- "--add-repo=dir://$OUT/repo,rpm-md,nexus,1,false,false --add-repo=$HELIUM_REPO,rpm-md,helium,2,false,false --add-package=nexus-desktop --add-package=helium-bin")
+    -- "--add-repo=dir://$OUT/repo,rpm-md,nodo,1,false,false --add-repo=$HELIUM_REPO,rpm-md,helium,2,false,false --add-repo=$RPMFUSION_FREE,rpm-md,rpmfusion-free,3,false,false --add-repo=$RPMFUSION_NONFREE,rpm-md,rpmfusion-nonfree,4,false,false --add-package=nodo-desktop --add-package=helium-bin --add-package=steam --add-package=rpmfusion-free-release --add-package=rpmfusion-nonfree-release")
 
 iso=$(find "$OUT"/image* -name '*.iso' -print -quit)
 [[ -n $iso ]] || die "KIWI no produjo ninguna ISO."
 mkdir -p "$ROOT/release"
-name=TONCEW-OS-$TONCEW_VERSION-x86_64.iso
+name=NODO-OS-$NODO_VERSION-x86_64.iso
 cp "$iso" "$ROOT/release/$name"
 (cd "$ROOT/release" && sha256sum "$name" > SHA256SUMS && chmod 644 "$name" SHA256SUMS)
 echo "Lista: $ROOT/release/$name"

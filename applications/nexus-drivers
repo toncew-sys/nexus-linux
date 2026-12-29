@@ -1,14 +1,14 @@
 #!/usr/bin/bash
-# Centro seguro de controladores y firmware para Fedora / TONCEW OS.
+# Centro seguro de controladores y firmware para Fedora / NODO OS.
 set -euo pipefail
 export LANG=C.UTF-8
 need(){ command -v "$1" >/dev/null 2>&1; }
-info(){ kdialog --title "TONCEW Driver Center" --msgbox "$1"; }
-warn(){ kdialog --title "TONCEW Driver Center" --sorry "$1"; }
+info(){ kdialog --title "NODO Driver Center" --msgbox "$1"; }
+warn(){ kdialog --title "NODO Driver Center" --sorry "$1"; }
 hardware_report(){ local report=""; if need lspci; then report+="PCI / controladores:\n$(lspci -nnk 2>/dev/null || true)\n\n"; else report+="No está disponible lspci.\n\n"; fi; if need lsusb; then report+="USB:\n$(lsusb 2>/dev/null || true)\n\n"; fi; if need fwupdmgr; then report+="Dispositivos compatibles con firmware LVFS:\n$(fwupdmgr get-devices 2>/dev/null | head -80 || true)\n"; else report+="fwupd no está instalado; no se puede consultar firmware LVFS.\n"; fi; printf '%b' "$report"; }
 driver_updates(){ local raw; need dnf || { warn "No se encontró DNF. Esta función requiere Fedora."; return 1; }; raw=$(dnf -q repoquery --upgrades --qf '%{name}' 2>/dev/null || true); printf '%s\n' "$raw" | sort -u | grep -E '^(kernel(-core|-modules|-modules-core|-modules-extra|-devel)?|linux-firmware|mesa(-dri-drivers|-vulkan-drivers|-libGL|-libEGL)?|xorg-x11-drv-|akmod-|kmod-|nvidia-|broadcom-wl|bluez|alsa-|pipewire)' || true; }
 while true; do
- choice=$(kdialog --title "TONCEW Driver Center" --menu "Detecta tu hardware y busca controladores y firmware compatibles:" scan "Detectar componentes instalados" check "Buscar actualizaciones" install "Instalar actualizaciones de controladores" firmware "Buscar / instalar firmware LVFS" exit "Cerrar") || exit 0
+ choice=$(kdialog --title "NODO Driver Center" --menu "Detecta tu hardware y busca controladores y firmware compatibles:" scan "Detectar componentes instalados" check "Buscar actualizaciones" install "Instalar actualizaciones de controladores" firmware "Buscar / instalar firmware LVFS" exit "Cerrar") || exit 0
  case "$choice" in
   scan) report=$(hardware_report); kdialog --title "Hardware detectado" --textbox <(printf '%s' "$report") 760 560 ;;
   check) packages=$(driver_updates) || continue; firmware="No disponible o sin dispositivos compatibles."; if need fwupdmgr; then firmware=$(fwupdmgr get-updates 2>&1 || true); fi; kdialog --title "Actualizaciones detectadas" --textbox <(printf 'Paquetes de controladores:\n%s\n\nFirmware LVFS:\n%s\n' "${packages:-Sin actualizaciones conocidas}" "$firmware") 760 560 ;;

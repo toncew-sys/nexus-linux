@@ -5,4 +5,4 @@
 4. **En un equipo físico, haz copia de seguridad antes de particionar.** Borrar un disco elimina sus datos.
 5. Para USB usa Fedora Media Writer. Se borra la memoria.
 
-El instalador propio "TONCEW Installer" aún no existe.
+El instalador propio "instalador gráfico propio de NODO OS" aún no existe.

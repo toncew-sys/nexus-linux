@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=TONCEW Recovery
-Name[es]=Recuperación de TONCEW
+Name=NODO Recovery
+Name[es]=Recuperación de NODO
 Comment=Administra instantáneas Snapper cuando están configuradas
 Comment[es]=Administra instantáneas Snapper cuando están configuradas
 Exec=nexus-recovery

@@ -8,7 +8,7 @@ var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", ["applications:org.kde.dolphin.desktop",
     "applications:helium.desktop", "applications:org.kde.konsole.desktop",
-    "applications:systemsettings.desktop"]);
+    "applications:steam.desktop", "applications:systemsettings.desktop"]);
 panel.addWidget("org.kde.plasma.panelspacer");
 panel.addWidget("org.kde.plasma.systemtray");
 panel.addWidget("org.kde.plasma.digitalclock");
