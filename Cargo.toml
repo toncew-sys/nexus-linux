@@ -1,8 +1,8 @@
 [package]
-name = "toncew-system"
+name = "nodo-system"
 version = "0.1.0"
 edition = "2021"
-description = "Rust-first system utilities for TONCEW OS"
+description = "Herramientas de sistema para NODO OS"
 license = "GPL-3.0-or-later"
 
 [[bin]]
