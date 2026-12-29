@@ -4,7 +4,7 @@ need(){ command -v "$1" >/dev/null 2>&1; }
 if ! need kdialog; then echo "Falta kdialog." >&2; exit 1; fi
 if ! need dnf; then kdialog --error "No se encontró DNF."; exit 1; fi
 while true; do
- action=$(kdialog --title "TONCEW Update Center" --menu "Mantén TONCEW OS actualizado:" check "Buscar actualizaciones" install "Instalar actualizaciones" exit "Cerrar") || exit 0
+ action=$(kdialog --title "NODO Update Center" --menu "Mantén NODO OS actualizado:" check "Buscar actualizaciones" install "Instalar actualizaciones" exit "Cerrar") || exit 0
  case "$action" in
   check) output=$(dnf check-upgrade 2>&1) && rc=0 || rc=$?; if [[ $rc -eq 0 || $rc -eq 100 ]]; then kdialog --title "Resultado de actualización" --textbox <(printf '%s\n' "${output:-El sistema está actualizado.}") 760 520; else kdialog --error "No se pudo consultar DNF. Revisa la conexión y los repositorios.\n\n$output"; fi ;;
   install) if kdialog --yesno "Se instalarán actualizaciones oficiales de los repositorios habilitados. Puede actualizar kernel, controladores y aplicaciones; quizá necesites reiniciar. ¿Continuar?"; then pkexec dnf upgrade --refresh; kdialog --msgbox "DNF terminó. Si se actualizó el kernel o componentes centrales, reinicia cuando sea conveniente."; fi ;;
