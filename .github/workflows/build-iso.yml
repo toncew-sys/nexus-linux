@@ -1,5 +1,8 @@
 name: Construir ISO de NODO OS
 on:
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
   push:
     branches:
