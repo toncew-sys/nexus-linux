@@ -27,12 +27,22 @@ jobs:
           sudo docker image prune -af
           df -h / /mnt
 
+      - name: Comprobar espacio antes de construir
+        run: |
+          set -euo pipefail
+          available=$(df --output=avail -BG /mnt | tail -1 | tr -dc '0-9')
+          echo "Espacio libre en /mnt: ${available} GB"
+          if (( available < 40 )); then
+            echo "El runner no dispone de los 40 GB requeridos para la construcción." >&2
+            exit 1
+          fi
+
       - name: Construir en un contenedor Fedora 45
         run: |
           set -euo pipefail
           sudo mkdir -p /mnt/nexus
           docker run --rm --privileged -v /dev:/dev -v "$PWD:/src" -v /mnt/nexus:/var/tmp -w /src \
-            -e MIN_GB=15 fedora:45 bash -c '
+            fedora:45 bash -c '
               set -euo pipefail
               dnf -y install make python3 findutils cargo
               make test
@@ -50,7 +60,7 @@ jobs:
           file "${files[0]}"
           ls -lh "${files[0]}"
 
-      - name: Prueba real de escritorio Live (BIOS y UEFI)
+      - name: Prueba de escritorio Live (BIOS y UEFI)
         run: |
           set -euo pipefail
           sudo apt-get update
@@ -61,8 +71,6 @@ jobs:
           for fw in bios uefi; do
             extra=()
             if [ "$fw" = uefi ]; then
-              # OVMF CODE y VARS deben pertenecer al mismo formato (2 MiB o 4 MiB).
-              # Preferir el par 4M; nunca mezclar imágenes de firmware de tamaños distintos.
               if [ -f /usr/share/OVMF/OVMF_CODE_4M.fd ] && [ -f /usr/share/OVMF/OVMF_VARS_4M.fd ]; then
                 code=/usr/share/OVMF/OVMF_CODE_4M.fd
                 vars=/usr/share/OVMF/OVMF_VARS_4M.fd
