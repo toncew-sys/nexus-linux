@@ -1,7 +1,8 @@
 # NODO OS
-Distribución de escritorio y gaming basada en Fedora KDE 45. Rama de desarrollo de la ISO #6.
 
-NODO OS continúa la base técnica Fedora + KDE Plasma del proyecto anterior, con identidad visual propia. La migración de marca se está realizando por etapas: el nombre de la ISO y el paquete de distribución ya usan NODO; todavía quedan identificadores internos y aplicaciones heredadas por migrar.
+Distribución de escritorio y gaming basada en Fedora 45 + KDE Plasma. Rama de desarrollo de la ISO #6.
+
+La identidad NODO OS ya está aplicada al nombre de la imagen y al paquete RPM principal, pero la migración interna sigue incompleta: varios comandos, rutas, temas y servicios conservan identificadores históricos NEXUS/TONCEW. No se debe interpretar el nombre de la ISO como una migración de marca terminada.
 
 - Construcción: [BUILD](documentation/BUILD.md)
 - Pruebas: [TEST-REPORT](documentation/TEST-REPORT.md)
@@ -12,4 +13,4 @@ NODO OS continúa la base técnica Fedora + KDE Plasma del proyecto anterior, co
 - Arquitectura: [ARCHITECTURE](documentation/ARCHITECTURE.md)
 - Plan ISO #6: [NODO-OS-ISO6-PLAN](documentation/NODO-OS-ISO6-PLAN.md)
 
-**Estado:** en desarrollo. No instalar como sistema principal hasta completar pruebas de instalación, primer arranque y compatibilidad de hardware.
+**Estado:** desarrollo y validación pendientes. La compilación y el arranque Live en QEMU no sustituyen una instalación completa en disco ni pruebas de hardware físico. No instalar como sistema principal hasta completar y documentar esas pruebas.
