@@ -2,8 +2,9 @@
 set -euo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-marker="$config_dir/toncew-first-login.done"
-[[ -e "$marker" ]] && exit 0
+marker="$config_dir/nodo-first-login.done"
+legacy_marker="$config_dir/toncew-first-login.done"
+[[ -e "$marker" || -e "$legacy_marker" ]] && exit 0
 
 mkdir -p "$config_dir"
 locale_file="$config_dir/plasma-localerc"
