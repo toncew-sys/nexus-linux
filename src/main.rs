@@ -67,7 +67,7 @@ fn gpu_summary() -> Vec<String> {
 }
 
 fn status() {
-    println!("TONCEW OS · Estado del sistema");
+    println!("NODO OS · Estado del sistema");
     match cpu_usage() {
         Some(v) => println!("CPU       {v:.1}% de uso"),
         None => println!("CPU       n/d"),
@@ -86,7 +86,7 @@ fn status() {
 }
 
 fn hardware() {
-    println!("TONCEW OS · Inventario de hardware");
+    println!("NODO OS · Inventario de hardware");
     let commands = [("CPU", "lscpu"), ("PCI", "lspci -nnk"), ("USB", "lsusb")];
     for (label, command) in commands {
         println!("\n{label}:");
@@ -105,7 +105,7 @@ fn hardware() {
 }
 
 fn usage() {
-    println!("TONCEW OS · Herramientas del sistema\n\nUso: toncewctl <comando>\n\nComandos:\n  status      Resumen de CPU, RAM y GPU\n  hardware    Inventario de hardware\n  modes       Mostrar los modos de escritorio planeados\n  version     Mostrar versión");
+    println!("NODO OS · Herramientas del sistema\n\nUso: toncewctl <comando>\n\nComandos:\n  status      Resumen de CPU, RAM y GPU\n  hardware    Inventario de hardware\n  modes       Mostrar los modos de escritorio planeados\n  version     Mostrar versión");
 }
 
 fn main() {
@@ -114,15 +114,15 @@ fn main() {
         "status" => status(),
         "hardware" => hardware(),
         "modes" => {
-            println!("Modos de escritorio TONCEW:");
+            println!("Modos de escritorio NODO:");
             println!("  classic       Experiencia familiar inspirada en Windows 11");
             println!("  minimal       Escritorio minimalista");
             println!("  gaming        Acceso rápido a juegos y herramientas");
             println!("  productivity  Organización para trabajo y estudio");
             println!("  touch         Controles adaptados a pantallas táctiles");
-            println!("Nota: selector gráfico en desarrollo.");
+            println!("Nota: selector gráfico en desarrollo; estos perfiles aún no se pueden aplicar desde aquí.");
         }
-        "version" => println!("TONCEW OS system tools {}", env!("CARGO_PKG_VERSION")),
+        "version" => println!("NODO OS system tools {}", env!("CARGO_PKG_VERSION")),
         "help" | "--help" | "-h" => usage(),
         other => { eprintln!("Comando desconocido: {other}"); usage(); std::process::exit(2); }
     }
